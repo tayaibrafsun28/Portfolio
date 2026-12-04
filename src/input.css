@@ -1,3 +1,80 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Lets the glow angle animate smoothly */
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes glow-spin {
+  to { --angle: 360deg; }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Large screens (2K, 4K, ultrawide): everything is sized in rem,
+     so growing the root size scales the whole page proportionally.
+     Capped by screen height so ultrawide monitors don't overflow. */
+  @media (min-width: 1600px) {
+    html { font-size: max(16px, min(1vw, 1.8vh)); }
+  }
+
+  :focus-visible { outline: 2px solid #fb923c; outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Card with a rotating orange glow around its border */
+  .glow-wrap {
+    --angle: 0deg;
+    position: relative;
+    isolation: isolate;
+    padding: 1px;
+    border-radius: 1rem;
+    background: conic-gradient(
+      from var(--angle),
+      rgba(251, 146, 60, 0.15) 0%,
+      rgba(251, 146, 60, 0.15) 55%,
+      #fb923c 80%,
+      rgba(251, 146, 60, 0.15) 100%
+    );
+    animation: glow-spin 4s linear infinite;
+  }
+
+  .glow-wrap::before {
+    --angle: 0deg;
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--angle),
+      transparent 0%,
+      transparent 55%,
+      rgba(251, 146, 60, 0.6) 80%,
+      transparent 100%
+    );
+    filter: blur(0.8rem);
+    animation: glow-spin 4s linear infinite;
+  }
+
+  .glow-inner {
+    border-radius: calc(1rem - 1px);
+  }
+}
