@@ -178,7 +178,7 @@
                 <div aria-hidden="true" class="absolute left-0 top-[28%] z-0 whitespace-nowrap lg:top-[30%]">
                     <p class="font-display text-[length:max(1.25rem,3cqw)] text-cream">Hi, I am</p>
                     <p
-                        class="font-display text-[length:min(10cqw,17svh)] font-normal leading-none text-cream sm:text-[length:min(11cqw,17svh)] lg:text-[length:min(11.5cqw,17svh)]">
+                        class="font-display text-[length:min(10cqw,17svh)] font-normal leading-none text-cream sm:text-[length:min(11cqw,17svh)] lg:text-[length:min(13.5cqw,22svh)] 3xl:text-[length:min(14cqw,24svh)]">
                         Tayaib</p>
                 </div>
 
@@ -186,7 +186,7 @@
                 <div aria-hidden="true" class="absolute right-0 top-[28%] z-0 whitespace-nowrap lg:top-[30%]">
                     <p class="invisible font-display text-[length:max(1.25rem,3cqw)]">Hi</p>
                     <p
-                        class="font-display text-[length:min(10cqw,17svh)] font-normal leading-none text-accent sm:text-[length:min(11cqw,17svh)] lg:text-[length:min(11.5cqw,17svh)]">
+                        class="font-display text-[length:min(10cqw,17svh)] font-normal leading-none text-accent sm:text-[length:min(11cqw,17svh)] lg:text-[length:min(13.5cqw,22svh)] 3xl:text-[length:min(14cqw,24svh)]">
                         Rafsun</p>
                 </div>
             </div>
@@ -194,38 +194,48 @@
             <!-- Bottom content -->
             <div
                 class="relative z-20 grid shrink-0 items-end gap-6 pb-12 lg:-mt-28 lg:grid-cols-[1fr_auto] lg:pb-16 3xl:pb-20">
-                <div>
-                    <p class="text-sm text-slate-300 [text-shadow:0_0_0.75rem_#120800]"><span
-                            class="text-accent">✦</span> Aspiring Product Manager with analytical focus</p>
-                    <h2 class="mt-3 font-display text-[1.75rem] leading-snug text-cream xs:text-4xl 3xl:text-5xl">
+                <!-- Left block (moved up on large screens) -->
+                <div class="lg:-translate-y-8 3xl:-translate-y-12 4xl:-translate-y-16">
+                    <p
+                        class="text-center text-sm text-slate-300 [text-shadow:0_0_0.75rem_#120800] lg:text-left 3xl:text-base 4xl:text-[1.5rem]/[3rem]">
+                        <span class="text-accent">✦</span> Aspiring Product Manager with analytical focus
+                    </p>
+                    <h2
+                        class="mt-3 text-center font-display text-[1.75rem] leading-snug text-cream xs:text-4xl lg:text-left 3xl:text-5xl 4xl:text-7xl/[5rem]">
                         Turning user
                         empathy<br>into data-driven products</h2>
-                    <a href="assets/TayaibRafsun_CV.pdf" target="_blank" rel="noopener"
-                        class="group mt-6 inline-flex w-full max-w-[15rem] items-center justify-center gap-4 rounded-full py-2 pl-10 pr-2 text-base font-medium text-ink-900 transition-[background-position] duration-500 ease-out [background-image:linear-gradient(to_top_right,#f3ead8_50%,#fb923c_50%)] [background-position:100%_0%] [background-size:300%_300%] hover:[background-position:0%_100%] focus-visible:[background-position:0%_100%] sm:w-auto sm:min-w-[10rem]">
-                        View CV
-                        <span
-                            class="flex h-10 w-10 items-center justify-center rounded-full bg-white text-accent transition-colors duration-500 group-hover:bg-ink-900 group-hover:text-cream group-focus-visible:bg-ink-900 group-focus-visible:text-cream">
-                            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor"
-                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M7 17 17 7M8 7h9v9" />
-                            </svg>
-                        </span>
-                    </a>
+                    <div class="flex justify-center lg:justify-start">
+                        <a href="assets/TayaibRafsun_CV.pdf" target="_blank" rel="noopener"
+                            class="group mt-6 inline-flex w-full max-w-[15rem] items-center justify-center gap-4 rounded-full py-2 pl-10 pr-2 text-base font-medium text-ink-900 transition-[background-position] duration-500 ease-out [background-image:linear-gradient(to_top_right,#f3ead8_50%,#fb923c_50%)] [background-position:100%_0%] [background-size:300%_300%] hover:[background-position:0%_100%] focus-visible:[background-position:0%_100%] sm:w-auto sm:min-w-[10rem]">
+                            View CV
+                            <span
+                                class="flex h-10 w-10 items-center justify-center rounded-full bg-white text-accent transition-colors duration-500 group-hover:bg-ink-900 group-hover:text-cream group-focus-visible:bg-ink-900 group-focus-visible:text-cream">
+                                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor"
+                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M7 17 17 7M8 7h9v9" />
+                                </svg>
+                            </span>
+                        </a>
+                    </div>
                 </div>
 
                 <!-- Card with rotating glow border -->
-                <div class="glow-wrap w-full max-w-sm lg:justify-self-end">
-                    <div class="glow-inner bg-ink-800 p-5">
-                        <p class="text-sm text-slate-300">A CSE graduate from UAP and former UI/UX Design Intern at
-                            Eutropia IT, building Data &amp; Business Analysis skills to pursue Product Management.</p>
-                        <div class="mt-4 flex flex-wrap gap-2 text-xs">
+                <div
+                    class="glow-wrap w-full max-w-sm justify-self-center lg:justify-self-end 3xl:max-w-lg 4xl:max-w-2xl">
+                    <div class="glow-inner bg-ink-800 p-5 3xl:p-8">
+                        <p class="text-sm text-slate-300 3xl:text-base 4xl:text-[1.5rem]/[2.5rem]">A CSE graduate from
+                            UAP and former UI/UX Design Intern at Eutropia IT, building Data &amp; Business Analysis
+                            skills to pursue Product Management.</p>
+                        <div
+                            class="mt-4 flex flex-wrap gap-2 text-xs 3xl:mt-6 3xl:gap-3 3xl:text-base 4xl:mt-8 4xl:gap-4 4xl:text-xl">
                             <a href="https://github.com/tayaibrafsun28" target="_blank" rel="noopener"
-                                class="rounded-full border border-ink-700 px-3 py-1.5 transition-colors hover:border-accent hover:text-accent">GitHub</a>
+                                class="rounded-full border border-ink-700 px-3 py-1.5 transition-colors hover:border-accent hover:text-accent 3xl:px-4 3xl:py-2 4xl:px-6 4xl:py-2.5">GitHub</a>
                             <a href="https://www.linkedin.com/in/tayaibrafsun28/" target="_blank" rel="noopener"
-                                class="rounded-full border border-ink-700 px-3 py-1.5 transition-colors hover:border-accent hover:text-accent">LinkedIn</a>
+                                class="rounded-full border border-ink-700 px-3 py-1.5 transition-colors hover:border-accent hover:text-accent 3xl:px-4 3xl:py-2 4xl:px-6 4xl:py-2.5">LinkedIn</a>
                             <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=tayaibrafsun28@gmail.com&amp;su=Hello%20Tayaib"
                                 target="_blank" rel="noopener"
-                                class="rounded-full border border-ink-700 px-3 py-1.5 transition-colors hover:border-accent hover:text-accent">Email
+                                class="rounded-full border border-ink-700 px-3 py-1.5 transition-colors hover:border-accent hover:text-accent 3xl:px-4 3xl:py-2 4xl:px-6 4xl:py-2.5">Email
                                 me</a>
                         </div>
                     </div>

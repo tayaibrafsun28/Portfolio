@@ -51,30 +51,38 @@
       padding-inline: 1.5rem;
     }
   }
+
+  @media (min-width: 640px) {
+    .wrap {
+      max-width: 480px;
+      padding-inline: 0;
+    }
+  }
+
   @media (min-width: 768px) {
     .wrap {
-      max-width: 640px;
+      max-width: 576px;
       padding-inline: 0;
     }
   }
   @media (min-width: 1024px) {
     .wrap {
-      max-width: 768px;
+      max-width: 900px;
     }
   }
   @media (min-width: 1280px) {
     .wrap {
-      max-width: 1024px; /* original 1100, too narrow at 900 */
+      max-width: 960px; /* original 1100, too narrow at 900 */
     }
   }
   @media (min-width: 1536px) {
     .wrap {
-      max-width: 1280px; /* original 1152 */
+      max-width: 1152px; /* original 1152 */
     }
   }
   @media (min-width: 1920px) {
     .wrap {
-      max-width: 1536px; /* original 1280 */
+      max-width: 1440px; /* original 1280 */
     }
   }
   @media (min-width: 2560px) {
