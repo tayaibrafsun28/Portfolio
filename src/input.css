@@ -20,13 +20,6 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  /* Large screens (2K, 4K, ultrawide): everything is sized in rem,
-     so growing the root size scales the whole page proportionally.
-     Capped by screen height so ultrawide monitors don't overflow. */
-  @media (min-width: 1600px) {
-    html { font-size: max(16px, min(1vw, 1.8vh)); }
-  }
-
   :focus-visible { outline: 2px solid #fb923c; outline-offset: 2px; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -39,6 +32,21 @@
 }
 
 @layer components {
+  /* Page container: widths follow the breakpoint table.
+     Under 768px it is full width with side padding; from 768px it is a centered fixed width. */
+  .wrap {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 480px)  { .wrap { padding-inline: 1.5rem; } }
+  @media (min-width: 768px)  { .wrap { max-width: 720px;  padding-inline: 0; } }
+  @media (min-width: 1024px) { .wrap { max-width: 960px; } }
+  @media (min-width: 1280px) { .wrap { max-width: 1200px; } }
+  @media (min-width: 1536px) { .wrap { max-width: 1280px; } }
+  @media (min-width: 1920px) { .wrap { max-width: 1440px; } }
+  @media (min-width: 2560px) { .wrap { max-width: 1600px; } }
+
   /* Card with a rotating orange glow around its border */
   .glow-wrap {
     --angle: 0deg;
@@ -76,5 +84,10 @@
 
   .glow-inner {
     border-radius: calc(1rem - 1px);
+  }
+
+  /* Link inside the floating glass navbar */
+  .nav-link {
+    @apply whitespace-nowrap rounded-full px-4 py-2 text-slate-300 transition-colors duration-300 hover:bg-white/10 hover:text-white data-[active=true]:bg-cream data-[active=true]:font-medium data-[active=true]:text-ink-900 data-[active=true]:hover:bg-cream data-[active=true]:hover:text-ink-900;
   }
 }
