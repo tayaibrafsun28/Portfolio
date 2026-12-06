@@ -4,13 +4,15 @@
 
 /* Lets the glow angle animate smoothly */
 @property --angle {
-  syntax: '<angle>';
+  syntax: "<angle>";
   initial-value: 0deg;
   inherits: false;
 }
 
 @keyframes glow-spin {
-  to { --angle: 360deg; }
+  to {
+    --angle: 360deg;
+  }
 }
 
 @layer base {
@@ -20,10 +22,15 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  :focus-visible { outline: 2px solid #fb923c; outline-offset: 2px; }
+  :focus-visible {
+    outline: 2px solid #fb923c;
+    outline-offset: 2px;
+  }
 
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       animation: none !important;
       transition: none !important;
       scroll-behavior: auto !important;
@@ -39,13 +46,42 @@
     margin-inline: auto;
     padding-inline: 1rem;
   }
-  @media (min-width: 480px)  { .wrap { padding-inline: 1.5rem; } }
-  @media (min-width: 768px)  { .wrap { max-width: 720px;  padding-inline: 0; } }
-  @media (min-width: 1024px) { .wrap { max-width: 960px; } }
-  @media (min-width: 1280px) { .wrap { max-width: 1200px; } }
-  @media (min-width: 1536px) { .wrap { max-width: 1280px; } }
-  @media (min-width: 1920px) { .wrap { max-width: 1440px; } }
-  @media (min-width: 2560px) { .wrap { max-width: 1600px; } }
+  @media (min-width: 480px) {
+    .wrap {
+      padding-inline: 1.5rem;
+    }
+  }
+  @media (min-width: 768px) {
+    .wrap {
+      max-width: 720px;
+      padding-inline: 0;
+    }
+  }
+  @media (min-width: 1024px) {
+    .wrap {
+      max-width: 960px;
+    }
+  }
+  @media (min-width: 1280px) {
+    .wrap {
+      max-width: 1100px;
+    }
+  }
+  @media (min-width: 1536px) {
+    .wrap {
+      max-width: 1152px;
+    }
+  }
+  @media (min-width: 1920px) {
+    .wrap {
+      max-width: 1280px;
+    }
+  }
+  @media (min-width: 2560px) {
+    .wrap {
+      max-width: 1440px;
+    }
+  }
 
   /* Card with a rotating orange glow around its border */
   .glow-wrap {
@@ -66,7 +102,7 @@
 
   .glow-wrap::before {
     --angle: 0deg;
-    content: '';
+    content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
