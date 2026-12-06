@@ -18,7 +18,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 0;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -134,4 +134,26 @@
   .nav-link {
     @apply whitespace-nowrap rounded-full px-4 py-2 text-slate-300 transition-colors duration-300 hover:bg-white/10 hover:text-white data-[active=true]:bg-cream data-[active=true]:font-medium data-[active=true]:text-ink-900 data-[active=true]:hover:bg-cream data-[active=true]:hover:text-ink-900;
   }
+}
+
+/* Scroll reveal: elements fade up when they enter the screen.
+   They are only hidden once the script adds .reveal-ready, so content never disappears if JS fails. */
+@layer components {
+  .reveal-ready .reveal {
+    opacity: 0;
+    transform: translateY(2rem);
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    transition-delay: var(--d, 0ms);
+  }
+  .reveal-ready .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
+/* Hide the normal cursor only once the custom dot is active (devices with a mouse) */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
 }

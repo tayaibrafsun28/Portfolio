@@ -22,6 +22,14 @@
 
 <body class="group/page bg-ink-900 text-slate-200">
 
+    <!-- Custom dot cursor (only shown on devices with a mouse) -->
+    <div id="cursor" data-on="false" data-hover="false" data-down="false" aria-hidden="true"
+        class="group/cursor pointer-events-none fixed left-0 top-0 z-[100] opacity-0 transition-opacity duration-200 data-[on=true]:opacity-100">
+        <div
+            class="h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cream transition duration-200 ease-out group-data-[hover=true]/cursor:scale-[1.8] group-data-[hover=true]/cursor:opacity-50 group-data-[down=true]/cursor:scale-75 4xl:h-3.5 4xl:w-3.5">
+        </div>
+    </div>
+
     <!-- Navbar 1: full navbar. Always visible under 768px (hamburger); from 768px it hides after scrolling. -->
     <header id="topbar"
         class="fixed inset-x-0 top-0 z-30 border-b border-ink-700 bg-ink-900/85 backdrop-blur transition-all duration-300 md:group-data-[scrolled=true]/page:pointer-events-none md:group-data-[scrolled=true]/page:-translate-y-full md:group-data-[scrolled=true]/page:opacity-0">
@@ -157,91 +165,132 @@
     </header>
 
     <main>
-        <!-- Hero: one screen tall (taller only if the content cannot fit, e.g. on small phones) -->
-        <section id="top" class="wrap flex min-h-svh flex-col pt-20 md:pt-16">
+        <!-- Hero: full-width section (holds the dots), with the .wrap container inside -->
+        <section id="top" class="relative isolate">
+            <canvas data-stars aria-hidden="true"
+                class="pointer-events-none absolute inset-0 -z-10 h-full w-full"></canvas>
 
-            <!-- Stage: fills the space left over. It has the same width as the navbar (.wrap),
-                 so the names sit on its left and right edges: the first name starts at the
-                 "tayaib.dev" logo and the last name ends at the theme toggle button. -->
-            <div class="relative min-h-[22rem] flex-1 [container-type:inline-size] md:min-h-[26rem]">
+            <!-- One screen tall (taller only if the content cannot fit, e.g. on small phones) -->
+            <div class="wrap flex min-h-svh flex-col pt-20 md:pt-16">
 
-                <h1 class="sr-only">Tayaib Rafsun</h1>
+                <!-- Stage: fills the space left over. It has the same width as the navbar (.wrap),
+                     so the names sit on its left and right edges: the first name starts at the
+                     "tayaib.dev" logo and the last name ends at the theme toggle button. -->
+                <div class="relative min-h-[22rem] flex-1 [container-type:inline-size] md:min-h-[26rem]">
 
-                <!-- Portrait box: its width is the portrait's width -->
-                <div class="absolute bottom-0 left-1/2 h-[95%] -translate-x-1/2">
-                    <img src="assets/profile.webp" alt="Cartoon portrait of Tayaib Rafsun in a cream hoodie" width="800"
-                        height="1000" fetchpriority="high" decoding="async"
-                        class="relative z-10 h-full w-auto max-w-[85cqw] object-contain object-bottom [filter:drop-shadow(0_0_0.9rem_rgba(251,146,60,0.45))] [mask-image:linear-gradient(to_bottom,black_78%,transparent)] [-webkit-mask-image:linear-gradient(to_bottom,black_78%,transparent)]">
-                </div>
+                    <h1 class="sr-only">Tayaib Rafsun</h1>
 
-                <!-- First name: left edge lines up with the "tayaib.dev" logo -->
-                <div aria-hidden="true" class="absolute left-0 top-[28%] z-0 whitespace-nowrap lg:top-[30%]">
-                    <p class="font-display text-[length:max(1.25rem,3cqw)] text-cream">Hi, I am</p>
-                    <p
-                        class="font-display text-[length:min(10cqw,17svh)] font-normal leading-none text-cream sm:text-[length:min(11cqw,17svh)] lg:text-[length:min(13.5cqw,22svh)] 3xl:text-[length:min(14cqw,24svh)]">
-                        Tayaib</p>
-                </div>
+                    <!-- Portrait box: its width is the portrait's width -->
+                    <div class="absolute bottom-0 left-1/2 h-[95%] -translate-x-1/2">
+                        <img src="assets/profile.webp" alt="Cartoon portrait of Tayaib Rafsun in a cream hoodie"
+                            width="800" height="1000" fetchpriority="high" decoding="async"
+                            class="relative z-10 h-full w-auto max-w-[85cqw] object-contain object-bottom [filter:drop-shadow(0_0_0.9rem_rgba(251,146,60,0.45))] [mask-image:linear-gradient(to_bottom,black_78%,transparent)] [-webkit-mask-image:linear-gradient(to_bottom,black_78%,transparent)]">
+                    </div>
 
-                <!-- Last name: right edge lines up with the theme toggle button -->
-                <div aria-hidden="true" class="absolute right-0 top-[28%] z-0 whitespace-nowrap lg:top-[30%]">
-                    <p class="invisible font-display text-[length:max(1.25rem,3cqw)]">Hi</p>
-                    <p
-                        class="font-display text-[length:min(10cqw,17svh)] font-normal leading-none text-accent sm:text-[length:min(11cqw,17svh)] lg:text-[length:min(13.5cqw,22svh)] 3xl:text-[length:min(14cqw,24svh)]">
-                        Rafsun</p>
-                </div>
-            </div>
+                    <!-- First name: left edge lines up with the "tayaib.dev" logo -->
+                    <div aria-hidden="true" class="absolute left-0 top-[28%] z-0 whitespace-nowrap lg:top-[30%]">
+                        <p class="font-display text-[length:max(1.25rem,3cqw)] text-cream">Hi, I am</p>
+                        <p
+                            class="font-display text-[length:min(10cqw,17svh)] font-normal leading-none text-cream sm:text-[length:min(11cqw,17svh)] lg:text-[length:min(13.5cqw,22svh)] 3xl:text-[length:min(14cqw,24svh)]">
+                            Tayaib</p>
+                    </div>
 
-            <!-- Bottom content -->
-            <div
-                class="relative z-20 grid shrink-0 items-end gap-6 pb-12 lg:-mt-28 lg:grid-cols-[1fr_auto] lg:pb-16 3xl:pb-20">
-                <!-- Left block (moved up on large screens) -->
-                <div class="lg:-translate-y-8 3xl:-translate-y-12 4xl:-translate-y-16">
-                    <p
-                        class="text-center text-sm text-slate-300 [text-shadow:0_0_0.75rem_#120800] lg:text-left 3xl:text-base 4xl:text-[1.5rem]/[3rem]">
-                        <span class="text-accent">✦</span> Aspiring Product Manager with analytical focus
-                    </p>
-                    <h2
-                        class="mt-3 text-center font-display text-[1.75rem] leading-snug text-cream xs:text-4xl lg:text-left 3xl:text-5xl 4xl:text-7xl/[5rem]">
-                        Turning user
-                        empathy<br>into data-driven products</h2>
-                    <div class="flex justify-center lg:justify-start">
-                        <a href="assets/TayaibRafsun_CV.pdf" target="_blank" rel="noopener"
-                            class="group mt-6 inline-flex w-full max-w-[15rem] items-center justify-center gap-4 rounded-full py-2 pl-10 pr-2 text-base font-medium text-ink-900 transition-[background-position] duration-500 ease-out [background-image:linear-gradient(to_top_right,#f3ead8_50%,#fb923c_50%)] [background-position:100%_0%] [background-size:300%_300%] hover:[background-position:0%_100%] focus-visible:[background-position:0%_100%] sm:w-auto sm:min-w-[10rem]">
-                            View CV
-                            <span
-                                class="flex h-10 w-10 items-center justify-center rounded-full bg-white text-accent transition-colors duration-500 group-hover:bg-ink-900 group-hover:text-cream group-focus-visible:bg-ink-900 group-focus-visible:text-cream">
-                                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor"
-                                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
-                                    aria-hidden="true">
-                                    <path d="M7 17 17 7M8 7h9v9" />
-                                </svg>
-                            </span>
-                        </a>
+                    <!-- Last name: right edge lines up with the theme toggle button -->
+                    <div aria-hidden="true" class="absolute right-0 top-[28%] z-0 whitespace-nowrap lg:top-[30%]">
+                        <p class="invisible font-display text-[length:max(1.25rem,3cqw)]">Hi</p>
+                        <p
+                            class="font-display text-[length:min(10cqw,17svh)] font-normal leading-none text-accent sm:text-[length:min(11cqw,17svh)] lg:text-[length:min(13.5cqw,22svh)] 3xl:text-[length:min(14cqw,24svh)]">
+                            Rafsun</p>
                     </div>
                 </div>
 
-                <!-- Card with rotating glow border -->
+                <!-- Bottom content -->
                 <div
-                    class="glow-wrap w-full max-w-sm justify-self-center lg:justify-self-end 3xl:max-w-lg 4xl:max-w-2xl">
-                    <div class="glow-inner bg-ink-800 p-5 3xl:p-8">
-                        <p class="text-sm text-slate-300 3xl:text-base 4xl:text-[1.5rem]/[2.5rem]">A CSE graduate from
-                            UAP and former UI/UX Design Intern at Eutropia IT, building Data &amp; Business Analysis
-                            skills to pursue Product Management.</p>
-                        <div
-                            class="mt-4 flex flex-wrap gap-2 text-xs 3xl:mt-6 3xl:gap-3 3xl:text-base 4xl:mt-8 4xl:gap-4 4xl:text-xl">
-                            <a href="https://github.com/tayaibrafsun28" target="_blank" rel="noopener"
-                                class="rounded-full border border-ink-700 px-3 py-1.5 transition-colors hover:border-accent hover:text-accent 3xl:px-4 3xl:py-2 4xl:px-6 4xl:py-2.5">GitHub</a>
-                            <a href="https://www.linkedin.com/in/tayaibrafsun28/" target="_blank" rel="noopener"
-                                class="rounded-full border border-ink-700 px-3 py-1.5 transition-colors hover:border-accent hover:text-accent 3xl:px-4 3xl:py-2 4xl:px-6 4xl:py-2.5">LinkedIn</a>
-                            <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=tayaibrafsun28@gmail.com&amp;su=Hello%20Tayaib"
-                                target="_blank" rel="noopener"
-                                class="rounded-full border border-ink-700 px-3 py-1.5 transition-colors hover:border-accent hover:text-accent 3xl:px-4 3xl:py-2 4xl:px-6 4xl:py-2.5">Email
-                                me</a>
+                    class="relative z-20 grid shrink-0 items-end gap-6 pb-12 lg:-mt-28 lg:grid-cols-[1fr_auto] lg:pb-16 3xl:pb-20">
+                    <!-- Left block (moved up on large screens) -->
+                    <div class="lg:-translate-y-8 3xl:-translate-y-12 4xl:-translate-y-16">
+                        <p
+                            class="text-center text-sm text-slate-300 [text-shadow:0_0_0.75rem_#120800] lg:text-left 3xl:text-base 4xl:text-[1.5rem]/[3rem]">
+                            <span class="text-accent">✦</span> Aspiring Product Manager with analytical focus
+                        </p>
+                        <h2
+                            class="mt-3 text-center font-display text-[1.75rem] leading-snug text-cream xs:text-4xl lg:text-left 3xl:text-5xl 4xl:text-7xl/[5rem]">
+                            Turning user
+                            empathy<br>into data-driven products</h2>
+                        <div class="flex justify-center lg:justify-start">
+                            <a href="assets/TayaibRafsun_CV.pdf" target="_blank" rel="noopener"
+                                class="group mt-6 inline-flex w-full max-w-[15rem] items-center justify-center gap-4 rounded-full py-2 pl-10 pr-2 text-base font-medium text-ink-900 transition-[background-position] duration-500 ease-out [background-image:linear-gradient(to_top_right,#f3ead8_50%,#fb923c_50%)] [background-position:100%_0%] [background-size:300%_300%] hover:[background-position:0%_100%] focus-visible:[background-position:0%_100%] sm:w-auto sm:min-w-[10rem]">
+                                View CV
+                                <span
+                                    class="flex h-10 w-10 items-center justify-center rounded-full bg-white text-accent transition-colors duration-500 group-hover:bg-ink-900 group-hover:text-cream group-focus-visible:bg-ink-900 group-focus-visible:text-cream">
+                                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor"
+                                        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                                        aria-hidden="true">
+                                        <path d="M7 17 17 7M8 7h9v9" />
+                                    </svg>
+                                </span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Card with rotating glow border -->
+                    <div
+                        class="glow-wrap w-full max-w-sm justify-self-center lg:justify-self-end 3xl:max-w-lg 4xl:max-w-2xl">
+                        <div class="glow-inner bg-ink-800 p-5 3xl:p-8">
+                            <p class="text-sm text-slate-300 3xl:text-base 4xl:text-[1.5rem]/[2.5rem]">A CSE graduate
+                                from UAP and former UI/UX Design Intern at Eutropia IT, building Data &amp; Business
+                                Analysis skills to pursue Product Management.</p>
+                            <div
+                                class="mt-4 flex flex-wrap gap-2 text-xs 3xl:mt-6 3xl:gap-3 3xl:text-base 4xl:mt-8 4xl:gap-4 4xl:text-xl">
+                                <a href="https://github.com/tayaibrafsun28" target="_blank" rel="noopener"
+                                    class="rounded-full border border-ink-700 px-3 py-1.5 transition-colors hover:border-accent hover:text-accent 3xl:px-4 3xl:py-2 4xl:px-6 4xl:py-2.5">GitHub</a>
+                                <a href="https://www.linkedin.com/in/tayaibrafsun28/" target="_blank" rel="noopener"
+                                    class="rounded-full border border-ink-700 px-3 py-1.5 transition-colors hover:border-accent hover:text-accent 3xl:px-4 3xl:py-2 4xl:px-6 4xl:py-2.5">LinkedIn</a>
+                                <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=tayaibrafsun28@gmail.com&amp;su=Hello%20Tayaib"
+                                    target="_blank" rel="noopener"
+                                    class="rounded-full border border-ink-700 px-3 py-1.5 transition-colors hover:border-accent hover:text-accent 3xl:px-4 3xl:py-2 4xl:px-6 4xl:py-2.5">Email
+                                    me</a>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
+
+        <!-- About: photo on the left, statement on the right -->
+        <section id="about" class="bg-[#412e25] text-cream">
+            <div class="wrap flex min-h-svh items-center py-24 md:py-28">
+                <div
+                    class="grid w-full items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 3xl:gap-24">
+
+                    <!-- Photo -->
+                    <div
+                        class="reveal mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-2xl bg-ink-900 lg:max-w-none 3xl:rounded-3xl">
+                        <img src="assets/about.webp" alt="Portrait of Tayaib Rafsun" width="800" height="1000"
+                            loading="lazy" decoding="async" class="h-full w-full object-cover" onerror="this.remove()">
+                    </div>
+
+                    <!-- Statement and story -->
+                    <div>
+                        <h2
+                            class="reveal [--d:150ms] font-display text-[2rem] leading-[1.12] xs:text-4xl lg:text-5xl 3xl:text-6xl 4xl:text-8xl">
+                            I'm Tayaib. <span class="text-cream/65">I start with what users need and check it against
+                                what the data says.</span></h2>
+
+                        <p
+                            class="reveal [--d:300ms] mt-8 max-w-xl text-base leading-relaxed text-cream/90 lg:text-lg 3xl:mt-10 3xl:max-w-2xl 3xl:text-xl 4xl:mt-14 4xl:max-w-4xl 4xl:text-3xl 4xl:leading-relaxed">
+                            I am a Computer Science and Engineering graduate from the University of Asia Pacific
+                            building skills to pursue a career in Product Management and Product Strategy. I focus on
+                            studying market trends and understanding what users actually need to help create
+                            easy-to-use mobile and web apps. By combining my tech background with data analysis, smart
+                            planning, and teamwork, I turn everyday user problems into practical, helpful digital
+                            products.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <script>
@@ -352,6 +401,159 @@
             window.addEventListener('scroll', update, { passive: true });
             window.addEventListener('resize', update);
             update();
+        })();
+    </script>
+
+    <script>
+        /* Scroll reveal: fade elements in once as they enter the screen */
+        (function () {
+            var items = document.querySelectorAll('.reveal');
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!items.length || reduce || !('IntersectionObserver' in window)) return;
+
+            document.documentElement.classList.add('reveal-ready');
+
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (e) {
+                    if (!e.isIntersecting) return;
+                    e.target.classList.add('is-visible');
+                    io.unobserve(e.target);
+                });
+            }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+
+            items.forEach(function (el) { io.observe(el); });
+        })();
+    </script>
+
+    <script>
+        /* 1) Drifting dots background: every <canvas data-stars> fills its section
+              and only animates while it is on screen. */
+        (function () {
+            var canvases = document.querySelectorAll('canvas[data-stars]');
+            if (!canvases.length) return;
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            var COLORS = ['243,234,216', '251,146,60']; // cream and orange (R,G,B); most dots use the first
+            var DENSITY = 1 / 9000;                      // dots per square pixel (smaller = fewer dots)
+            var SPEED = 1;                               // 0 = still, 2 = twice as fast
+            var MAX_DPR = 2;
+
+            canvases.forEach(function (cv) {
+                var ctx = cv.getContext('2d');
+                if (!ctx) return;
+                var w = 0, h = 0, dots = [], raf = 0, last = 0;
+
+                function make() {
+                    var n = Math.max(30, Math.min(220, Math.round(w * h * DENSITY)));
+                    dots = [];
+                    for (var i = 0; i < n; i++) {
+                        dots.push({
+                            x: Math.random() * w,
+                            y: Math.random() * h,
+                            r: 0.5 + Math.random() * 1.3,
+                            vx: (Math.random() - 0.5) * 6,
+                            vy: -(2 + Math.random() * 8),
+                            c: COLORS[Math.random() < 0.8 ? 0 : 1],
+                            p: Math.random() * Math.PI * 2,
+                            s: 0.4 + Math.random() * 1.2
+                        });
+                    }
+                }
+
+                function draw(t) {
+                    ctx.clearRect(0, 0, w, h);
+                    for (var i = 0; i < dots.length; i++) {
+                        var d = dots[i];
+                        var a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * d.s + d.p));
+                        ctx.fillStyle = 'rgba(' + d.c + ',' + a.toFixed(3) + ')';
+                        ctx.beginPath();
+                        ctx.arc(d.x, d.y, d.r, 0, 6.2832);
+                        ctx.fill();
+                    }
+                }
+
+                function frame(now) {
+                    raf = requestAnimationFrame(frame);
+                    var dt = Math.min((now - last) / 1000, 0.05);
+                    last = now;
+                    for (var i = 0; i < dots.length; i++) {
+                        var d = dots[i];
+                        d.x += d.vx * dt * SPEED;
+                        d.y += d.vy * dt * SPEED;
+                        if (d.y < -3) d.y = h + 3;
+                        if (d.x < -3) d.x = w + 3; else if (d.x > w + 3) d.x = -3;
+                    }
+                    draw(now / 1000);
+                }
+
+                function start() { if (raf || reduce) return; last = performance.now(); raf = requestAnimationFrame(frame); }
+                function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+
+                function size() {
+                    var dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+                    var r = cv.getBoundingClientRect();
+                    var nw = Math.round(r.width), nh = Math.round(r.height);
+                    if (!nw || !nh || (nw === w && nh === h)) return;
+                    w = nw; h = nh;
+                    cv.width = Math.round(w * dpr);
+                    cv.height = Math.round(h * dpr);
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    make();
+                    draw(0);
+                }
+
+                if ('ResizeObserver' in window) new ResizeObserver(size).observe(cv);
+                else window.addEventListener('resize', size);
+
+                if ('IntersectionObserver' in window) {
+                    new IntersectionObserver(function (es) {
+                        if (es[0].isIntersecting) start(); else stop();
+                    }).observe(cv);
+                } else { start(); }
+
+                size();
+            });
+        })();
+
+        /* 2) Dot cursor: follows the mouse smoothly, grows over links and buttons. Mouse devices only. */
+        (function () {
+            var el = document.getElementById('cursor');
+            var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+            if (!el || !fine) return;
+
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var FOLLOW = 0.22; // 1 = instant, smaller = more lag
+            var hoverSel = 'a, button, [role="button"], summary, label, input, textarea, select';
+            var x = 0, y = 0, tx = 0, ty = 0, started = false, raf = 0;
+
+            function place() { el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)'; }
+
+            function loop() {
+                x += (tx - x) * FOLLOW;
+                y += (ty - y) * FOLLOW;
+                place();
+                if (Math.abs(tx - x) > 0.1 || Math.abs(ty - y) > 0.1) raf = requestAnimationFrame(loop);
+                else raf = 0;
+            }
+
+            window.addEventListener('mousemove', function (e) {
+                tx = e.clientX; ty = e.clientY;
+                if (!started) {
+                    started = true;
+                    x = tx; y = ty; place();
+                    document.documentElement.classList.add('has-cursor');
+                    el.dataset.on = 'true';
+                }
+                if (reduce) { x = tx; y = ty; place(); }
+                else if (!raf) raf = requestAnimationFrame(loop);
+                var t = e.target && e.target.closest ? e.target.closest(hoverSel) : null;
+                el.dataset.hover = String(!!t);
+            }, { passive: true });
+
+            document.addEventListener('mousedown', function () { el.dataset.down = 'true'; });
+            document.addEventListener('mouseup', function () { el.dataset.down = 'false'; });
+            document.documentElement.addEventListener('mouseleave', function () { el.dataset.on = 'false'; });
+            document.documentElement.addEventListener('mouseenter', function () { if (started) el.dataset.on = 'true'; });
         })();
     </script>
 </body>
