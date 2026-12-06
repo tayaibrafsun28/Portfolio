@@ -160,34 +160,34 @@
         <!-- Hero: one screen tall (taller only if the content cannot fit, e.g. on small phones) -->
         <section id="top" class="wrap flex min-h-svh flex-col pt-20 md:pt-16">
 
-            <!-- Stage: fills the space left over. The names hang off the portrait box,
-                 so they stay close to the shoulders at every screen size. -->
+            <!-- Stage: fills the space left over. It has the same width as the navbar (.wrap),
+                 so the names sit on its left and right edges: the first name starts at the
+                 "tayaib.dev" logo and the last name ends at the theme toggle button. -->
             <div class="relative min-h-[22rem] flex-1 [container-type:inline-size] md:min-h-[26rem]">
 
                 <h1 class="sr-only">Tayaib Rafsun</h1>
 
                 <!-- Portrait box: its width is the portrait's width -->
-                <div class="absolute bottom-0 left-1/2 h-[92%] -translate-x-1/2">
-
+                <div class="absolute bottom-0 left-1/2 h-[95%] -translate-x-1/2">
                     <img src="assets/profile.webp" alt="Cartoon portrait of Tayaib Rafsun in a cream hoodie" width="800"
                         height="1000" fetchpriority="high" decoding="async"
                         class="relative z-10 h-full w-auto max-w-[85cqw] object-contain object-bottom [filter:drop-shadow(0_0_0.9rem_rgba(251,146,60,0.45))] [mask-image:linear-gradient(to_bottom,black_78%,transparent)] [-webkit-mask-image:linear-gradient(to_bottom,black_78%,transparent)]">
+                </div>
 
-                    <!-- First name, to the left of the head -->
-                    <div aria-hidden="true" class="absolute right-[74%] top-[22%] z-0 whitespace-nowrap lg:top-[24%]">
-                        <p class="font-display text-[length:max(1.25rem,3cqw)] text-cream">Hi, I am</p>
-                        <p
-                            class="font-display text-[length:min(10cqw,17svh)] font-normal leading-none text-cream sm:text-[length:min(11cqw,17svh)] lg:text-[length:min(11.5cqw,17svh)]">
-                            Tayaib</p>
-                    </div>
+                <!-- First name: left edge lines up with the "tayaib.dev" logo -->
+                <div aria-hidden="true" class="absolute left-0 top-[28%] z-0 whitespace-nowrap lg:top-[30%]">
+                    <p class="font-display text-[length:max(1.25rem,3cqw)] text-cream">Hi, I am</p>
+                    <p
+                        class="font-display text-[length:min(10cqw,17svh)] font-normal leading-none text-cream sm:text-[length:min(11cqw,17svh)] lg:text-[length:min(11.5cqw,17svh)]">
+                        Tayaib</p>
+                </div>
 
-                    <!-- Last name, to the right of the head -->
-                    <div aria-hidden="true" class="absolute left-[74%] top-[22%] z-0 whitespace-nowrap lg:top-[24%]">
-                        <p class="invisible font-display text-[length:max(1.25rem,3cqw)]">Hi</p>
-                        <p
-                            class="font-display text-[length:min(10cqw,17svh)] font-normal leading-none text-accent sm:text-[length:min(11cqw,17svh)] lg:text-[length:min(11.5cqw,17svh)]">
-                            Rafsun</p>
-                    </div>
+                <!-- Last name: right edge lines up with the theme toggle button -->
+                <div aria-hidden="true" class="absolute right-0 top-[28%] z-0 whitespace-nowrap lg:top-[30%]">
+                    <p class="invisible font-display text-[length:max(1.25rem,3cqw)]">Hi</p>
+                    <p
+                        class="font-display text-[length:min(10cqw,17svh)] font-normal leading-none text-accent sm:text-[length:min(11cqw,17svh)] lg:text-[length:min(11.5cqw,17svh)]">
+                        Rafsun</p>
                 </div>
             </div>
 
