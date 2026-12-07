@@ -22,11 +22,12 @@
 
 <body class="group/page bg-ink-900 text-slate-200">
 
-    <!-- Custom dot cursor (only shown on devices with a mouse) -->
+    <!-- Custom dot cursor (only shown on devices with a mouse).
+         It inverts against the background, so it stays visible on dark and cream sections. -->
     <div id="cursor" data-on="false" data-hover="false" data-down="false" aria-hidden="true"
-        class="group/cursor pointer-events-none fixed left-0 top-0 z-[100] opacity-0 transition-opacity duration-200 data-[on=true]:opacity-100">
+        class="group/cursor pointer-events-none fixed left-0 top-0 z-[100] mix-blend-difference opacity-0 transition-opacity duration-200 data-[on=true]:opacity-100">
         <div
-            class="h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cream transition duration-200 ease-out group-data-[hover=true]/cursor:scale-[1.8] group-data-[hover=true]/cursor:opacity-50 group-data-[down=true]/cursor:scale-75 4xl:h-3.5 4xl:w-3.5">
+            class="h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white transition duration-200 ease-out group-data-[hover=true]/cursor:scale-[1.8] group-data-[hover=true]/cursor:opacity-50 group-data-[down=true]/cursor:scale-75 4xl:h-3.5 4xl:w-3.5">
         </div>
     </div>
 
@@ -34,7 +35,7 @@
     <header id="topbar"
         class="fixed inset-x-0 top-0 z-30 border-b border-ink-700 bg-ink-900/85 backdrop-blur transition-all duration-300 md:group-data-[scrolled=true]/page:pointer-events-none md:group-data-[scrolled=true]/page:-translate-y-full md:group-data-[scrolled=true]/page:opacity-0">
         <div class="wrap flex h-14 items-center justify-between">
-            <a href="#top" class="font-mono font-semibold text-white">tayaib<span class="text-accent">.dev</span></a>
+            <a href="#top" class="font-mono font-semibold text-white">tayaib<span class="text-accent">.web</span></a>
 
             <!-- Inline links: 768px and up -->
             <nav class="hidden items-center gap-4 text-sm md:flex lg:gap-6" aria-label="Main">
@@ -149,11 +150,12 @@
         </nav>
     </header>
 
-    <!-- Navbar 2: floating glass pill. 768px and up, after scrolling. -->
+    <!-- Navbar 2: floating glass pill. 768px and up, after scrolling.
+         A neutral dark tint (bg-black/55) keeps the light links readable over the cream About section. -->
     <header id="pill" inert
         class="pointer-events-none fixed inset-x-0 top-3 z-40 hidden -translate-y-6 justify-center px-3 opacity-0 transition-all duration-300 md:flex md:group-data-[scrolled=true]/page:pointer-events-auto md:group-data-[scrolled=true]/page:translate-y-0 md:group-data-[scrolled=true]/page:opacity-100 lg:top-4">
         <nav aria-label="Main sections"
-            class="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/15 p-1.5 text-sm backdrop-blur-xl backdrop-saturate-150 [background-image:linear-gradient(to_bottom,rgba(255,255,255,0.14),rgba(255,255,255,0.03))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.25),inset_0_-1px_0_rgba(255,255,255,0.05),0_10px_30px_-8px_rgba(0,0,0,0.6)]">
+            class="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/15 bg-black/55 p-1.5 text-sm backdrop-blur-xl backdrop-saturate-150 [background-image:linear-gradient(to_bottom,rgba(255,255,255,0.14),rgba(255,255,255,0.03))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.25),inset_0_-1px_0_rgba(255,255,255,0.05),0_10px_30px_-8px_rgba(0,0,0,0.6)]">
             <a data-nav href="#top" class="nav-link">Home</a>
             <a data-nav href="#about" class="nav-link">About</a>
             <a data-nav href="#experience" class="nav-link">Experience</a>
@@ -257,8 +259,14 @@
             </div>
         </section>
 
-        <!-- About: photo on the left, statement on the right -->
-        <section id="about" class="bg-[#412e25] text-cream">
+        <!-- About: cream background with a full-width grid of boxes, photo on the left, statement on the right -->
+        <section id="about" class="relative isolate bg-cream text-ink-900">
+
+            <!-- Grid boxes: vertical + horizontal lines across the whole section width -->
+            <div aria-hidden="true"
+                class="pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(to_right,rgba(18,8,0,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(18,8,0,0.05)_1px,transparent_1px)] [background-position:center_top] [background-size:56px_56px] md:[background-size:80px_80px] 3xl:[background-size:96px_96px] 4xl:[background-size:164px_164px]">
+            </div>
+
             <div class="wrap flex min-h-svh items-center py-24 md:py-28">
                 <div
                     class="grid w-full items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 3xl:gap-24">
@@ -274,11 +282,11 @@
                     <div>
                         <h2
                             class="reveal [--d:150ms] font-display text-[2rem] leading-[1.12] xs:text-4xl lg:text-5xl 3xl:text-6xl 4xl:text-8xl">
-                            I'm Tayaib. <span class="text-cream/65">I start with what users need and check it against
-                                what the data says.</span></h2>
+                            I'm Tayaib. <span class="text-ink-900/55">I start with what users need and check it
+                                against what the data says.</span></h2>
 
                         <p
-                            class="reveal [--d:300ms] mt-8 max-w-xl text-base leading-relaxed text-cream/90 lg:text-lg 3xl:mt-10 3xl:max-w-2xl 3xl:text-xl 4xl:mt-14 4xl:max-w-4xl 4xl:text-3xl 4xl:leading-relaxed">
+                            class="reveal [--d:300ms] mt-8 max-w-xl text-base leading-relaxed text-ink-900/80 lg:text-lg 3xl:mt-10 3xl:max-w-2xl 3xl:text-xl 4xl:mt-14 4xl:max-w-4xl 4xl:text-3xl 4xl:leading-relaxed">
                             I am a Computer Science and Engineering graduate from the University of Asia Pacific
                             building skills to pursue a career in Product Management and Product Strategy. I focus on
                             studying market trends and understanding what users actually need to help create
