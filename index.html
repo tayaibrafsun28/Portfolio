@@ -298,18 +298,17 @@
             </div>
         </section>
 
-        <!-- Experience: same cream background and grid boxes as About, with a timeline of cards.
-             To add a job, copy one <li> and edit the text. -->
-        <section id="experience" class="relative isolate bg-cream text-ink-900">
+        <!-- Experience: same dark background as the hero, with the same grid boxes as About -->
+        <section id="experience" class="relative isolate bg-ink-900 text-slate-200">
 
-            <!-- Grid boxes (same as About) -->
+            <!-- Grid boxes: same size as About, with cream lines instead of dark ones -->
             <div aria-hidden="true"
-                class="pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(to_right,rgba(18,8,0,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(18,8,0,0.05)_1px,transparent_1px)] [background-position:center_top] [background-size:56px_56px] md:[background-size:80px_80px] 3xl:[background-size:96px_96px] 4xl:[background-size:164px_164px]">
+                class="pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(to_right,rgba(243,234,216,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(243,234,216,0.08)_1px,transparent_1px)] [background-position:center_top] [background-size:56px_56px] md:[background-size:80px_80px] 3xl:[background-size:96px_96px] 4xl:[background-size:164px_164px]">
             </div>
 
             <div class="wrap pt-24 pb-16 md:pt-28 md:pb-20">
                 <h2
-                    class="reveal text-center font-display text-[2rem] leading-[1.12] xs:text-4xl lg:text-5xl 3xl:text-6xl 4xl:text-8xl">
+                    class="reveal text-center font-display text-[2rem] leading-[1.12] text-cream xs:text-4xl lg:text-5xl 3xl:text-6xl 4xl:text-8xl">
                     Work <span class="text-accent">Experience</span></h2>
 
                 <!-- Timeline: the vertical line is the ::before of the list -->
@@ -319,7 +318,7 @@
                     <!-- Job 1 -->
                     <li class="reveal relative pl-14 [--d:100ms]">
                         <span aria-hidden="true"
-                            class="absolute left-0 top-5 flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-ink-900 shadow-[0_0_0_4px_#f3ead8]">
+                            class="absolute left-0 top-5 flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-ink-900 shadow-[0_0_0_4px_#120800]">
                             <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round">
                                 <rect x="3" y="7" width="18" height="13" rx="2" />
@@ -328,26 +327,25 @@
                         </span>
 
                         <article
-                            class="rounded-2xl border border-ink-900/10 bg-white/60 p-5 shadow-[0_10px_30px_-18px_rgba(18,8,0,0.35)] md:p-6 3xl:p-8">
+                            class="rounded-2xl border border-white/10 bg-cream p-5 shadow-[0_10px_30px_-18px_rgba(0,0,0,0.8)] md:p-6 3xl:p-8">
                             <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                                 <div class="flex items-center gap-4">
-                                    
                                     <div>
                                         <h3
-                                            class="font-display text-xl leading-tight xs:text-2xl 3xl:text-3xl 4xl:text-4xl pb-3">
+                                            class="pb-3 font-display text-xl leading-tight text-[#593F33] xs:text-2xl 3xl:text-3xl 4xl:text-4xl">
                                             UI/UX Design Intern</h3>
                                         <p class="mt-1 text-sm 3xl:text-base 4xl:text-xl">
-                                            <span class="font-semibold text-orange-700">Eutropia IT</span>
-                                            <span class="text-ink-900/40">&bull;</span>
-                                            <span class="text-ink-900/60">Internship</span>
+                                            <span class="font-semibold text-accent">Eutropia IT</span>
+                                            <span class="text-slate-500">&bull;</span>
+                                            <span class="text-slate-900">Internship</span>
                                         </p>
                                     </div>
                                 </div>
 
                                 <div class="flex flex-col items-start gap-2 md:items-end">
                                     <span
-                                        class="inline-flex items-center gap-1.5 rounded-md bg-accent/15 px-2.5 py-1 text-xs font-semibold text-ink-900 3xl:text-sm">
-                                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-orange-600" fill="none"
+                                        class="inline-flex items-center gap-1.5 rounded-md bg-accent px-2.5 py-1 text-xs font-semibold text-cream 3xl:text-sm">
+                                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-cream" fill="none"
                                             stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                             stroke-linejoin="round" aria-hidden="true">
                                             <rect x="3" y="5" width="18" height="16" rx="2" />
@@ -355,8 +353,8 @@
                                         </svg>
                                         Aug 2026 &ndash; Dec 2026
                                     </span>
-                                    <span class="inline-flex items-center gap-1.5 text-xs text-ink-900/60 3xl:text-sm">
-                                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-orange-600" fill="none"
+                                    <span class="inline-flex items-center gap-1.5 text-xs text-slate-800 3xl:text-sm">
+                                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-accent" fill="none"
                                             stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                             stroke-linejoin="round" aria-hidden="true">
                                             <path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z" />
@@ -368,27 +366,26 @@
                             </div>
 
                             <p class="mt-4 text-sm leading-relaxed text-ink-900/80 3xl:text-base 4xl:text-xl">
-                                Designed user-friendly interfaces for ParkWise, mapped end-to-end workflows, conducted e-commerce UX research, and delivered product milestones on schedule.
+                                Designed user-friendly interfaces for ParkWise, mapped end-to-end workflows, conducted
+                                e-commerce UX research, and delivered product milestones on schedule.
                             </p>
 
                             <ul class="mt-5 flex flex-wrap gap-2">
                                 <li
-                                    class="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold text-ink-900/80 3xl:text-sm">
+                                    class="rounded-full border bg-accent px-3 py-1 text-xs font-semibold text-[#1F1109] 3xl:text-sm">
                                     Figma</li>
                                 <li
-                                    class="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold text-ink-900/80 3xl:text-sm">
+                                    class="rounded-full border bg-accent px-3 py-1 text-xs font-semibold text-[#1F1109] 3xl:text-sm">
                                     Wireframing</li>
                                 <li
-                                    class="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold text-ink-900/80 3xl:text-sm">
+                                    class="rounded-full border bg-accent px-3 py-1 text-xs font-semibold text-[#1F1109] 3xl:text-sm">
                                     Prototyping</li>
                                 <li
-                                    class="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold text-ink-900/80 3xl:text-sm">
+                                    class="rounded-full border bg-accent px-3 py-1 text-xs font-semibold text-[#1F1109] 3xl:text-sm">
                                     User Research</li>
                             </ul>
                         </article>
                     </li>
-
-                    
                 </ol>
             </div>
         </section>
