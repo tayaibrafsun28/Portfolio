@@ -17,7 +17,109 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+
+    <!-- Icons for the Skills section: Font Awesome (generic + brand icons) and Devicon (colour tech logos) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/devicon.min.css">
+
     <link rel="stylesheet" href="output.css">
+
+    <!-- Skills section styles (kept here so they work without rebuilding Tailwind) -->
+    <style>
+        /* Tabs */
+        .skill-tab {
+            border: 1px solid rgba(251, 146, 60, 0.45);
+            color: #fb923c;
+            background: transparent;
+            border-radius: 9999px;
+            padding: 0.5rem 1.1rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            line-height: 1.2;
+            transition: background-color .25s ease, color .25s ease, box-shadow .25s ease, border-color .25s ease;
+        }
+
+        .skill-tab:hover {
+            background: rgba(251, 146, 60, 0.12);
+        }
+
+        .skill-tab[aria-selected="true"] {
+            background: #fb923c;
+            border-color: #fb923c;
+            color: #120800;
+            box-shadow: 0 8px 24px -8px rgba(251, 146, 60, 0.7);
+        }
+
+        .skill-tab:focus-visible {
+            outline: 2px solid #f3ead8;
+            outline-offset: 2px;
+        }
+
+        /* Cards: --c is each technology's own brand colour */
+        .skill-card {
+            --c: #fb923c;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            min-height: 7rem;
+            padding: 1.25rem 0.75rem;
+            border-radius: 1rem;
+            border: 1px solid color-mix(in srgb, var(--c) 28%, transparent);
+            background: color-mix(in srgb, var(--c) 16%, #120800);
+            text-align: center;
+            transition: transform .25s ease, border-color .25s ease, background-color .25s ease, box-shadow .25s ease;
+        }
+
+        .skill-card:hover {
+            transform: translateY(-4px);
+            border-color: color-mix(in srgb, var(--c) 70%, transparent);
+            background: color-mix(in srgb, var(--c) 24%, #120800);
+            box-shadow: 0 14px 30px -16px var(--c);
+        }
+
+        .skill-card i {
+            font-size: 2.25rem;
+            line-height: 1;
+            color: var(--c);
+        }
+
+        .skill-card span {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #f3ead8;
+        }
+
+        .skill-card[hidden] {
+            display: none;
+        }
+
+        @media (min-width: 1536px) {
+            .skill-card {
+                min-height: 8.5rem;
+            }
+
+            .skill-card i {
+                font-size: 2.75rem;
+            }
+
+            .skill-card span {
+                font-size: 1rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .skill-card,
+            .skill-tab {
+                transition: none;
+            }
+
+            .skill-card:hover {
+                transform: none;
+            }
+        }
+    </style>
 </head>
 
 <body class="group/page bg-ink-900 text-slate-200">
@@ -390,6 +492,95 @@
             </div>
         </section>
 
+        <!-- Skills: same dark background and grid boxes as Experience.
+             Each card's --c is the technology's brand colour. data-cat lists the tabs a card appears in:
+             core = Highlights, lang = Languages & AI, web = Web & Database, tools = Design & Tools. -->
+        <section id="skills" class="relative isolate bg-ink-900 text-slate-200">
+
+            <!-- Grid boxes: identical to Experience -->
+            <div aria-hidden="true"
+                class="pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(to_right,rgba(243,234,216,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(243,234,216,0.08)_1px,transparent_1px)] [background-position:center_top] [background-size:56px_56px] md:[background-size:80px_80px] 3xl:[background-size:96px_96px] 4xl:[background-size:164px_164px]">
+            </div>
+
+            <div class="wrap pt-24 pb-16 md:pt-28 md:pb-20">
+                <h2
+                    class="reveal text-center font-display text-[2rem] leading-[1.12] text-cream xs:text-4xl lg:text-5xl 3xl:text-6xl 4xl:text-8xl">
+                    Technical <span class="text-accent">Skills</span></h2>
+                <p
+                    class="reveal [--d:100ms] mx-auto mt-4 max-w-xl text-center text-sm text-slate-400 md:text-base 3xl:max-w-2xl 3xl:text-lg 4xl:max-w-4xl 4xl:text-2xl">
+                    Languages, web technologies, and design tools I use to build and design digital products.
+                </p>
+
+                <!-- Tabs -->
+                <div id="skillTabs" role="tablist" aria-label="Skill categories"
+                    class="reveal [--d:200ms] mt-8 flex flex-wrap justify-center gap-2 3xl:mt-12 3xl:gap-3">
+                    <button type="button" role="tab" class="skill-tab" data-filter="core" aria-selected="true"
+                        aria-controls="skillGrid">Highlights &amp; Core</button>
+                    <button type="button" role="tab" class="skill-tab" data-filter="lang" aria-selected="false"
+                        aria-controls="skillGrid">Languages &amp; AI</button>
+                    <button type="button" role="tab" class="skill-tab" data-filter="web" aria-selected="false"
+                        aria-controls="skillGrid">Web &amp; Database</button>
+                    <button type="button" role="tab" class="skill-tab" data-filter="tools" aria-selected="false"
+                        aria-controls="skillGrid">Design &amp; Tools</button>
+                </div>
+
+                <!-- Cards -->
+                <ul id="skillGrid" role="tabpanel"
+                    class="reveal [--d:300ms] mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-5 3xl:mt-14 3xl:gap-5">
+
+                    <!-- Languages & AI -->
+                    <li class="skill-card" style="--c:#4B8BBE" data-cat="core lang"><i
+                            class="devicon-python-plain" aria-hidden="true"></i><span>Python</span></li>
+                    <li class="skill-card" style="--c:#659AD2" data-cat="lang"><i class="devicon-c-plain"
+                            aria-hidden="true"></i><span>C</span></li>
+                    <li class="skill-card" style="--c:#5A9BD5" data-cat="lang"><i
+                            class="devicon-cplusplus-plain" aria-hidden="true"></i><span>C++</span></li>
+                    <li class="skill-card" style="--c:#F89820" data-cat="lang"><i class="devicon-java-plain"
+                            aria-hidden="true"></i><span>Java</span></li>
+                    <li class="skill-card" style="--c:#CC2927" data-cat="lang"><i
+                            class="fa-solid fa-database" aria-hidden="true"></i><span>SQL</span></li>
+                    <li class="skill-card" style="--c:#EC4899" data-cat="lang"><i class="fa-solid fa-brain"
+                            aria-hidden="true"></i><span>Machine Learning</span></li>
+                    <li class="skill-card" style="--c:#8B5CF6" data-cat="lang"><i
+                            class="fa-solid fa-network-wired" aria-hidden="true"></i><span>Deep Learning</span></li>
+
+                    <!-- Web & Database -->
+                    <li class="skill-card" style="--c:#E34F26" data-cat="core web"><i
+                            class="devicon-html5-plain" aria-hidden="true"></i><span>HTML5</span></li>
+                    <li class="skill-card" style="--c:#38BDF8" data-cat="core web"><i
+                            class="devicon-css3-plain" aria-hidden="true"></i><span>CSS3</span></li>
+                    <li class="skill-card" style="--c:#F7DF1E" data-cat="core web"><i
+                            class="devicon-javascript-plain" aria-hidden="true"></i><span>JavaScript</span></li>
+                    <li class="skill-card" style="--c:#06B6D4" data-cat="core web"><i
+                            class="devicon-tailwindcss-original" aria-hidden="true"></i><span>Tailwind CSS</span></li>
+                    <li class="skill-card" style="--c:#7C3AED" data-cat="web"><i
+                            class="fa-solid fa-puzzle-piece" aria-hidden="true"></i><span>DaisyUI</span></li>
+                    <li class="skill-card" style="--c:#44B78B" data-cat="core web"><i
+                            class="devicon-django-plain" aria-hidden="true"></i><span>Django</span></li>
+                    <li class="skill-card" style="--c:#4DA3C7" data-cat="core web"><i
+                            class="devicon-mysql-original" aria-hidden="true"></i><span>MySQL</span></li>
+
+                    <!-- Design & Tools -->
+                    <li class="skill-card" style="--c:#A259FF" data-cat="core tools"><i
+                            class="devicon-figma-plain" aria-hidden="true"></i><span>Figma</span></li>
+                    <li class="skill-card" style="--c:#00C4CC" data-cat="tools"><i
+                            class="devicon-canva-original" aria-hidden="true"></i><span>Canva</span></li>
+                    <li class="skill-card" style="--c:#FF9A00" data-cat="tools"><i
+                            class="devicon-illustrator-plain" aria-hidden="true"></i><span>Adobe Illustrator</span></li>
+                    <li class="skill-card" style="--c:#F05032" data-cat="core tools"><i
+                            class="devicon-git-plain" aria-hidden="true"></i><span>Git</span></li>
+                    <li class="skill-card" style="--c:#E6EDF3" data-cat="core tools"><i
+                            class="devicon-github-original" aria-hidden="true"></i><span>GitHub</span></li>
+                    <li class="skill-card" style="--c:#007ACC" data-cat="tools"><i
+                            class="devicon-vscode-plain" aria-hidden="true"></i><span>VS Code</span></li>
+                    <li class="skill-card" style="--c:#EB3C00" data-cat="tools"><i
+                            class="fa-brands fa-microsoft" aria-hidden="true"></i><span>Microsoft Office</span></li>
+                    <li class="skill-card" style="--c:#4285F4" data-cat="tools"><i
+                            class="fa-brands fa-google" aria-hidden="true"></i><span>Google Workspace</span></li>
+                </ul>
+            </div>
+        </section>
+
     </main>
 
     <script>
@@ -521,6 +712,30 @@
             }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
 
             items.forEach(function (el) { io.observe(el); });
+        })();
+    </script>
+
+    <script>
+        /* Skills tabs: show only the cards whose data-cat contains the selected filter */
+        (function () {
+            var tabs = Array.prototype.slice.call(document.querySelectorAll('#skillTabs .skill-tab'));
+            var cards = Array.prototype.slice.call(document.querySelectorAll('#skillGrid .skill-card'));
+            if (!tabs.length || !cards.length) return;
+
+            function show(filter) {
+                tabs.forEach(function (t) {
+                    t.setAttribute('aria-selected', String(t.dataset.filter === filter));
+                });
+                cards.forEach(function (c) {
+                    c.hidden = c.dataset.cat.split(' ').indexOf(filter) === -1;
+                });
+            }
+
+            tabs.forEach(function (t) {
+                t.addEventListener('click', function () { show(t.dataset.filter); });
+            });
+
+            show('core');
         })();
     </script>
 
