@@ -109,6 +109,42 @@
             }
         }
 
+        /* Skill cards entrance: row 1 slides in from the left, row 2 from the right, and so on.
+           The script sets the state: data-fx="pre" hides the cards, "run" lets them play. */
+        #skills {
+            overflow-x: clip;
+        }
+
+        #skillGrid {
+            --dist: clamp(2.5rem, 9vw, 8rem);
+        }
+
+        #skillGrid[data-fx="pre"] .skill-card {
+            opacity: 0;
+        }
+
+        @keyframes skill-in-l {
+            from {
+                opacity: 0;
+                transform: translateX(calc(var(--dist) * -1));
+            }
+        }
+
+        @keyframes skill-in-r {
+            from {
+                opacity: 0;
+                transform: translateX(var(--dist));
+            }
+        }
+
+        .skill-card.fx-l {
+            animation: skill-in-l .75s cubic-bezier(.22, 1, .36, 1) var(--fx-delay, 0ms) backwards;
+        }
+
+        .skill-card.fx-r {
+            animation: skill-in-r .75s cubic-bezier(.22, 1, .36, 1) var(--fx-delay, 0ms) backwards;
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .skill-card,
             .skill-tab {
@@ -117,6 +153,11 @@
 
             .skill-card:hover {
                 transform: none;
+            }
+
+            .skill-card.fx-l,
+            .skill-card.fx-r {
+                animation: none;
             }
         }
     </style>
@@ -524,9 +565,9 @@
                         aria-controls="skillGrid">Design &amp; Tools</button>
                 </div>
 
-                <!-- Cards -->
+                <!-- Cards: animated by the Skills script (row 1 from the left, row 2 from the right, and so on) -->
                 <ul id="skillGrid" role="tabpanel"
-                    class="reveal [--d:300ms] mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-5 3xl:mt-14 3xl:gap-5">
+                    class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-5 3xl:mt-14 3xl:gap-5">
 
                     <!-- Languages & AI -->
                     <li class="skill-card" style="--c:#4B8BBE" data-cat="core lang"><i
@@ -716,26 +757,74 @@
     </script>
 
     <script>
-        /* Skills tabs: show only the cards whose data-cat contains the selected filter */
+        /* Skills: tabs filter the cards, and the cards slide in row by row
+           (row 1 from the left, row 2 from the right, row 3 from the left, ...).
+           The animation plays when the grid first scrolls into view and again on every tab click. */
         (function () {
             var tabs = Array.prototype.slice.call(document.querySelectorAll('#skillTabs .skill-tab'));
             var cards = Array.prototype.slice.call(document.querySelectorAll('#skillGrid .skill-card'));
-            if (!tabs.length || !cards.length) return;
+            var grid = document.getElementById('skillGrid');
+            if (!tabs.length || !cards.length || !grid) return;
 
-            function show(filter) {
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var canAnimate = !reduce && 'IntersectionObserver' in window;
+            var io = null;
+
+            /* Work out which cards share a row, then give each row a direction and a stagger */
+            function play() {
+                if (io) { io.disconnect(); io = null; }
+
+                var visible = cards.filter(function (c) { return !c.hidden; });
+                visible.forEach(function (c) {
+                    c.classList.remove('fx-l', 'fx-r');
+                    c.style.removeProperty('--fx-delay');
+                });
+
+                grid.dataset.fx = 'run';
+                void grid.offsetWidth; /* restart the animations */
+
+                var rows = [];
+                var top = null;
+                visible.forEach(function (c) {
+                    var t = c.offsetTop;
+                    if (top === null || Math.abs(t - top) > 4) { rows.push([]); top = t; }
+                    rows[rows.length - 1].push(c);
+                });
+
+                rows.forEach(function (row, r) {
+                    var fromLeft = r % 2 === 0;
+                    row.forEach(function (c, i) {
+                        /* In right-hand rows the card nearest the right edge goes first */
+                        var order = fromLeft ? i : row.length - 1 - i;
+                        c.style.setProperty('--fx-delay', (r * 120 + order * 70) + 'ms');
+                        c.classList.add(fromLeft ? 'fx-l' : 'fx-r');
+                    });
+                });
+            }
+
+            function show(filter, replay) {
                 tabs.forEach(function (t) {
                     t.setAttribute('aria-selected', String(t.dataset.filter === filter));
                 });
                 cards.forEach(function (c) {
                     c.hidden = c.dataset.cat.split(' ').indexOf(filter) === -1;
                 });
+                if (canAnimate && replay) play();
             }
 
             tabs.forEach(function (t) {
-                t.addEventListener('click', function () { show(t.dataset.filter); });
+                t.addEventListener('click', function () { show(t.dataset.filter, true); });
             });
 
-            show('core');
+            show('core', false);
+
+            if (canAnimate) {
+                grid.dataset.fx = 'pre'; /* cards start hidden until the grid is on screen */
+                io = new IntersectionObserver(function (entries) {
+                    if (entries[0].isIntersecting) play();
+                }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+                io.observe(grid);
+            }
         })();
     </script>
 
