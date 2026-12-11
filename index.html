@@ -24,7 +24,7 @@
 
     <link rel="stylesheet" href="output.css">
 
-    <!-- Skills section styles (kept here so they work without rebuilding Tailwind) -->
+    <!-- Skills + Projects styles (kept here so they work without rebuilding Tailwind) -->
     <style>
         /* Tabs */
         .skill-tab {
@@ -145,7 +145,456 @@
             animation: skill-in-r .75s cubic-bezier(.22, 1, .36, 1) var(--fx-delay, 0ms) backwards;
         }
 
+        /* Projects: one pinned stage. The heading stays put and the projects swap underneath it.
+   Visitors with reduce-motion on, or screens under 1024px wide or 700px tall, get a plain stacked list. */
+        .proj-panel+.proj-panel {
+            border-top: 1px solid rgba(18, 8, 0, 0.1);
+        }
+
+        @media (min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+            .proj-track {
+                height: calc(var(--n) * 100svh + 25svh);
+            }
+
+            .proj-stage {
+                position: sticky;
+                top: 0;
+                height: 100svh;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .proj-head {
+                flex: none;
+            }
+
+            .proj-stack {
+                position: relative;
+                flex: 1 1 auto;
+                min-height: 0;
+            }
+
+            .proj-panel {
+                position: absolute;
+                inset: 0;
+                display: flex;
+                align-items: center;
+                will-change: transform, opacity;
+            }
+
+            .proj-panel+.proj-panel {
+                border-top: 0;
+            }
+        }
+
+        /* Project buttons */
+        .proj-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-radius: 9999px;
+            border: 1px solid transparent;
+            padding: 0.65rem 1.3rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            line-height: 1.2;
+            transition: background-color .25s ease, color .25s ease, border-color .25s ease, opacity .25s ease;
+        }
+
+        .proj-btn i {
+            font-size: 1rem;
+        }
+
+        .proj-btn svg {
+            width: 1rem;
+            height: 1rem;
+            transition: transform .3s ease;
+        }
+
+        .proj-btn:hover svg {
+            transform: translate(2px, -2px);
+        }
+
+        .proj-btn:focus-visible {
+            outline: 2px solid #120800;
+            outline-offset: 2px;
+        }
+
+        .proj-btn--outline {
+            color: #120800;
+            border-color: rgba(18, 8, 0, 0.3);
+        }
+
+        .proj-btn--outline:hover {
+            background: #120800;
+            border-color: #120800;
+            color: #f3ead8;
+        }
+
+        .proj-btn--solid {
+            background: #fb923c;
+            border-color: #fb923c;
+            color: #120800;
+        }
+
+        .proj-btn--solid:hover {
+            background: #120800;
+            border-color: #120800;
+            color: #f3ead8;
+        }
+
+        /* A live button with no URL yet looks a little dimmed, and clicking it shows the message */
+        .proj-btn[aria-disabled="true"] {
+            opacity: 0.65;
+        }
+
+        /* Mockup: dark overlay + round "View" bubble that follows the mouse */
+        .proj-view {
+            display: block;
+            position: relative;
+        }
+
+        .proj-view::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background: rgba(18, 8, 0, 0.35);
+            opacity: 0;
+            transition: opacity .3s ease;
+        }
+
+        .proj-view__bubble {
+            position: absolute;
+            left: var(--x, 50%);
+            top: var(--y, 50%);
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 5.5rem;
+            height: 5.5rem;
+            border-radius: 9999px;
+            background: #fb923c;
+            color: #120800;
+            font-size: 0.875rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.5);
+            pointer-events: none;
+            transition: opacity .25s ease, transform .3s cubic-bezier(.22, 1, .36, 1);
+        }
+
+        .proj-view:hover::after,
+        .proj-view:focus-visible::after {
+            opacity: 1;
+        }
+
+        .proj-view:hover .proj-view__bubble,
+        .proj-view:focus-visible .proj-view__bubble {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .proj-view:focus-visible {
+            outline: 2px solid #fb923c;
+            outline-offset: 4px;
+        }
+
+        /* The small dot cursor fades out while the View bubble is showing */
+        body:has(.proj-view:hover) #cursor {
+            opacity: 0 !important;
+        }
+
+        /* Touch screens have no hover: no bubble, tapping the mockup just opens the link */
+        @media (hover: none) {
+
+            .proj-view__bubble,
+            .proj-view::after {
+                display: none;
+            }
+        }
+
+        /* Message shown when a project has no live preview */
+        .proj-toast {
+            position: fixed;
+            left: 50%;
+            bottom: 2rem;
+            z-index: 95;
+            max-width: calc(100vw - 2rem);
+            padding: 0.75rem 1.25rem;
+            border: 1px solid rgba(251, 146, 60, 0.55);
+            border-radius: 9999px;
+            background: #120800;
+            color: #f3ead8;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-align: center;
+            box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.6);
+            opacity: 0;
+            transform: translate(-50%, 1rem);
+            pointer-events: none;
+            transition: opacity .25s ease, transform .25s ease;
+        }
+
+        .proj-toast[data-show="true"] {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        @media (min-width: 1920px) {
+            .proj-btn {
+                font-size: 1rem;
+                padding: 0.8rem 1.6rem;
+            }
+        }
+
+        @media (min-width: 2560px) {
+            .proj-btn {
+                font-size: 1.5rem;
+                padding: 1rem 2rem;
+            }
+
+            .proj-btn i {
+                font-size: 1.5rem;
+            }
+
+            .proj-btn svg {
+                width: 1.5rem;
+                height: 1.5rem;
+            }
+
+            .proj-view__bubble {
+                width: 8rem;
+                height: 8rem;
+                font-size: 1.25rem;
+            }
+
+            .proj-toast {
+                font-size: 1.25rem;
+            }
+        }
+
+        /* Project buttons */
+        .proj-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-radius: 9999px;
+            border: 1px solid transparent;
+            padding: 0.65rem 1.3rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            line-height: 1.2;
+            transition: background-color .25s ease, color .25s ease, border-color .25s ease, opacity .25s ease;
+        }
+
+        .proj-btn i {
+            font-size: 1rem;
+        }
+
+        .proj-btn svg {
+            width: 1rem;
+            height: 1rem;
+            transition: transform .3s ease;
+        }
+
+        .proj-btn:hover svg {
+            transform: translate(2px, -2px);
+        }
+
+        .proj-btn:focus-visible {
+            outline: 2px solid #120800;
+            outline-offset: 2px;
+        }
+
+        .proj-btn--outline {
+            color: #120800;
+            border-color: rgba(18, 8, 0, 0.3);
+        }
+
+        .proj-btn--outline:hover {
+            background: #120800;
+            border-color: #120800;
+            color: #f3ead8;
+        }
+
+        .proj-btn--solid {
+            background: #fb923c;
+            border-color: #fb923c;
+            color: #120800;
+        }
+
+        .proj-btn--solid:hover {
+            background: #120800;
+            border-color: #120800;
+            color: #f3ead8;
+        }
+
+        /* A live button with no URL yet looks a little dimmed, and clicking it shows the message */
+        .proj-btn[aria-disabled="true"] {
+            opacity: 0.65;
+        }
+
+        /* Mockup: dark overlay + round "View" bubble that follows the mouse */
+        .proj-view {
+            display: block;
+            position: relative;
+        }
+
+        .proj-view::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background: rgba(18, 8, 0, 0.35);
+            opacity: 0;
+            transition: opacity .3s ease;
+        }
+
+        .proj-view__bubble {
+            position: absolute;
+            left: var(--x, 50%);
+            top: var(--y, 50%);
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 5.5rem;
+            height: 5.5rem;
+            border-radius: 9999px;
+            background: #fb923c;
+            color: #120800;
+            font-size: 0.875rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.5);
+            pointer-events: none;
+            transition: opacity .25s ease, transform .3s cubic-bezier(.22, 1, .36, 1);
+        }
+
+        .proj-view:hover::after,
+        .proj-view:focus-visible::after {
+            opacity: 1;
+        }
+
+        .proj-view:hover .proj-view__bubble,
+        .proj-view:focus-visible .proj-view__bubble {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .proj-view:focus-visible {
+            outline: 2px solid #fb923c;
+            outline-offset: 4px;
+        }
+
+        /* The small dot cursor fades out while the View bubble is showing */
+        body:has(.proj-view:hover) #cursor {
+            opacity: 0 !important;
+        }
+
+        /* Touch screens have no hover: no bubble, tapping the mockup just opens the link */
+        @media (hover: none) {
+
+            .proj-view__bubble,
+            .proj-view::after {
+                display: none;
+            }
+        }
+
+        /* Message shown when a project has no live preview */
+        .proj-toast {
+            position: fixed;
+            left: 50%;
+            bottom: 2rem;
+            z-index: 95;
+            max-width: calc(100vw - 2rem);
+            padding: 0.75rem 1.25rem;
+            border: 1px solid rgba(251, 146, 60, 0.55);
+            border-radius: 9999px;
+            background: #120800;
+            color: #f3ead8;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-align: center;
+            box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.6);
+            opacity: 0;
+            transform: translate(-50%, 1rem);
+            pointer-events: none;
+            transition: opacity .25s ease, transform .25s ease;
+        }
+
+        .proj-toast[data-show="true"] {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        @media (min-width: 1920px) {
+            .proj-btn {
+                font-size: 1rem;
+                padding: 0.8rem 1.6rem;
+            }
+        }
+
+        @media (min-width: 2560px) {
+            .proj-btn {
+                font-size: 1.5rem;
+                padding: 1rem 2rem;
+            }
+
+            .proj-btn i {
+                font-size: 1.5rem;
+            }
+
+            .proj-btn svg {
+                width: 1.5rem;
+                height: 1.5rem;
+            }
+
+            .proj-view__bubble {
+                width: 8rem;
+                height: 8rem;
+                font-size: 1.25rem;
+            }
+
+            .proj-toast {
+                font-size: 1.25rem;
+            }
+        }
+
         @media (prefers-reduced-motion: reduce) {
+
+            .proj-btn,
+            .proj-toast,
+            .proj-view::after,
+            .proj-view__bubble {
+                transition: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .proj-btn,
+            .proj-toast,
+            .proj-view::after,
+            .proj-view__bubble {
+                transition: none;
+            }
+        }
+
+
+        @media (prefers-reduced-motion: reduce) {
+
             .skill-card,
             .skill-tab {
                 transition: none;
@@ -158,6 +607,11 @@
             .skill-card.fx-l,
             .skill-card.fx-r {
                 animation: none;
+            }
+
+            .proj-inner {
+                transform: none !important;
+                opacity: 1 !important;
             }
         }
     </style>
@@ -172,6 +626,9 @@
             class="h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent transition duration-200 ease-out group-data-[hover=true]/cursor:scale-[1.8] group-data-[hover=true]/cursor:opacity-50 group-data-[down=true]/cursor:scale-75 4xl:h-3.5 4xl:w-3.5">
         </div>
     </div>
+
+    <!-- Message shown when a project has no live preview -->
+    <div id="projToast" class="proj-toast" role="status" aria-live="polite" data-show="false"></div>
 
     <!-- Navbar 1: full navbar. Always visible under 768px (hamburger); from 768px it hides after scrolling. -->
     <header id="topbar"
@@ -570,55 +1027,211 @@
                     class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-5 3xl:mt-14 3xl:gap-5">
 
                     <!-- Languages & AI -->
-                    <li class="skill-card" style="--c:#4B8BBE" data-cat="core lang"><i
-                            class="devicon-python-plain" aria-hidden="true"></i><span>Python</span></li>
+                    <li class="skill-card" style="--c:#4B8BBE" data-cat="core lang"><i class="devicon-python-plain"
+                            aria-hidden="true"></i><span>Python</span></li>
                     <li class="skill-card" style="--c:#659AD2" data-cat="lang"><i class="devicon-c-plain"
                             aria-hidden="true"></i><span>C</span></li>
-                    <li class="skill-card" style="--c:#5A9BD5" data-cat="lang"><i
-                            class="devicon-cplusplus-plain" aria-hidden="true"></i><span>C++</span></li>
+                    <li class="skill-card" style="--c:#5A9BD5" data-cat="lang"><i class="devicon-cplusplus-plain"
+                            aria-hidden="true"></i><span>C++</span></li>
                     <li class="skill-card" style="--c:#F89820" data-cat="lang"><i class="devicon-java-plain"
                             aria-hidden="true"></i><span>Java</span></li>
-                    <li class="skill-card" style="--c:#CC2927" data-cat="lang"><i
-                            class="fa-solid fa-database" aria-hidden="true"></i><span>SQL</span></li>
+                    <li class="skill-card" style="--c:#CC2927" data-cat="lang"><i class="fa-solid fa-database"
+                            aria-hidden="true"></i><span>SQL</span></li>
                     <li class="skill-card" style="--c:#EC4899" data-cat="lang"><i class="fa-solid fa-brain"
                             aria-hidden="true"></i><span>Machine Learning</span></li>
-                    <li class="skill-card" style="--c:#8B5CF6" data-cat="lang"><i
-                            class="fa-solid fa-network-wired" aria-hidden="true"></i><span>Deep Learning</span></li>
+                    <li class="skill-card" style="--c:#8B5CF6" data-cat="lang"><i class="fa-solid fa-network-wired"
+                            aria-hidden="true"></i><span>Deep Learning</span></li>
 
                     <!-- Web & Database -->
-                    <li class="skill-card" style="--c:#E34F26" data-cat="core web"><i
-                            class="devicon-html5-plain" aria-hidden="true"></i><span>HTML5</span></li>
-                    <li class="skill-card" style="--c:#38BDF8" data-cat="core web"><i
-                            class="devicon-css3-plain" aria-hidden="true"></i><span>CSS3</span></li>
-                    <li class="skill-card" style="--c:#F7DF1E" data-cat="core web"><i
-                            class="devicon-javascript-plain" aria-hidden="true"></i><span>JavaScript</span></li>
+                    <li class="skill-card" style="--c:#E34F26" data-cat="core web"><i class="devicon-html5-plain"
+                            aria-hidden="true"></i><span>HTML5</span></li>
+                    <li class="skill-card" style="--c:#38BDF8" data-cat="core web"><i class="devicon-css3-plain"
+                            aria-hidden="true"></i><span>CSS3</span></li>
+                    <li class="skill-card" style="--c:#F7DF1E" data-cat="core web"><i class="devicon-javascript-plain"
+                            aria-hidden="true"></i><span>JavaScript</span></li>
                     <li class="skill-card" style="--c:#06B6D4" data-cat="core web"><i
                             class="devicon-tailwindcss-original" aria-hidden="true"></i><span>Tailwind CSS</span></li>
-                    <li class="skill-card" style="--c:#7C3AED" data-cat="web"><i
-                            class="fa-solid fa-puzzle-piece" aria-hidden="true"></i><span>DaisyUI</span></li>
-                    <li class="skill-card" style="--c:#44B78B" data-cat="core web"><i
-                            class="devicon-django-plain" aria-hidden="true"></i><span>Django</span></li>
-                    <li class="skill-card" style="--c:#4DA3C7" data-cat="core web"><i
-                            class="devicon-mysql-original" aria-hidden="true"></i><span>MySQL</span></li>
+                    <li class="skill-card" style="--c:#7C3AED" data-cat="web"><i class="fa-solid fa-puzzle-piece"
+                            aria-hidden="true"></i><span>DaisyUI</span></li>
+                    <li class="skill-card" style="--c:#44B78B" data-cat="core web"><i class="devicon-django-plain"
+                            aria-hidden="true"></i><span>Django</span></li>
+                    <li class="skill-card" style="--c:#4DA3C7" data-cat="core web"><i class="devicon-mysql-original"
+                            aria-hidden="true"></i><span>MySQL</span></li>
 
                     <!-- Design & Tools -->
-                    <li class="skill-card" style="--c:#A259FF" data-cat="core tools"><i
-                            class="devicon-figma-plain" aria-hidden="true"></i><span>Figma</span></li>
-                    <li class="skill-card" style="--c:#00C4CC" data-cat="tools"><i
-                            class="devicon-canva-original" aria-hidden="true"></i><span>Canva</span></li>
-                    <li class="skill-card" style="--c:#FF9A00" data-cat="tools"><i
-                            class="devicon-illustrator-plain" aria-hidden="true"></i><span>Adobe Illustrator</span></li>
-                    <li class="skill-card" style="--c:#F05032" data-cat="core tools"><i
-                            class="devicon-git-plain" aria-hidden="true"></i><span>Git</span></li>
-                    <li class="skill-card" style="--c:#E6EDF3" data-cat="core tools"><i
-                            class="devicon-github-original" aria-hidden="true"></i><span>GitHub</span></li>
-                    <li class="skill-card" style="--c:#007ACC" data-cat="tools"><i
-                            class="devicon-vscode-plain" aria-hidden="true"></i><span>VS Code</span></li>
-                    <li class="skill-card" style="--c:#EB3C00" data-cat="tools"><i
-                            class="fa-brands fa-microsoft" aria-hidden="true"></i><span>Microsoft Office</span></li>
-                    <li class="skill-card" style="--c:#4285F4" data-cat="tools"><i
-                            class="fa-brands fa-google" aria-hidden="true"></i><span>Google Workspace</span></li>
+                    <li class="skill-card" style="--c:#A259FF" data-cat="core tools"><i class="devicon-figma-plain"
+                            aria-hidden="true"></i><span>Figma</span></li>
+                    <li class="skill-card" style="--c:#00C4CC" data-cat="tools"><i class="devicon-canva-original"
+                            aria-hidden="true"></i><span>Canva</span></li>
+                    <li class="skill-card" style="--c:#FF9A00" data-cat="tools"><i class="devicon-illustrator-plain"
+                            aria-hidden="true"></i><span>Adobe Illustrator</span></li>
+                    <li class="skill-card" style="--c:#F05032" data-cat="core tools"><i class="devicon-git-plain"
+                            aria-hidden="true"></i><span>Git</span></li>
+                    <li class="skill-card" style="--c:#E6EDF3" data-cat="core tools"><i class="devicon-github-original"
+                            aria-hidden="true"></i><span>GitHub</span></li>
+                    <li class="skill-card" style="--c:#007ACC" data-cat="tools"><i class="devicon-vscode-plain"
+                            aria-hidden="true"></i><span>VS Code</span></li>
+                    <li class="skill-card" style="--c:#EB3C00" data-cat="tools"><i class="fa-brands fa-microsoft"
+                            aria-hidden="true"></i><span>Microsoft Office</span></li>
+                    <li class="skill-card" style="--c:#4285F4" data-cat="tools"><i class="fa-brands fa-google"
+                            aria-hidden="true"></i><span>Google Workspace</span></li>
                 </ul>
+            </div>
+        </section>
+
+        <!-- Projects: cream background. One pinned stage: the heading stays, the projects swap beneath it.
+     To add a project later, copy one <article class="proj-panel"> block and raise --n by 1. -->
+        <section id="projects" class="proj-track relative bg-cream text-ink-900" style="--n:2">
+            <div class="proj-stage relative isolate bg-cream">
+
+                <!-- Grid boxes (dark lines on cream, same as About) -->
+                <div aria-hidden="true"
+                    class="pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(to_right,rgba(18,8,0,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(18,8,0,0.05)_1px,transparent_1px)] [background-position:center_top] [background-size:56px_56px] md:[background-size:80px_80px] 3xl:[background-size:96px_96px] 4xl:[background-size:164px_164px]">
+                </div>
+
+                <!-- Heading: stays on screen for every project -->
+                <header class="proj-head wrap pt-24 pb-10 text-center lg:pt-20 lg:pb-3">
+                    <h2
+                        class="reveal font-display text-[2rem] leading-[1.12] text-ink-900 xs:text-4xl lg:text-5xl 3xl:text-6xl 4xl:text-8xl">
+                        My <span class="text-accent">Projects</span></h2>
+                    <p
+                        class="reveal [--d:100ms] mx-auto mt-4 max-w-xl text-sm text-ink-900/60 md:text-base 3xl:max-w-2xl 3xl:text-lg 4xl:max-w-4xl 4xl:text-2xl">
+                        Web applications I designed and built, from landing pages to full-stack systems.
+                    </p>
+                </header>
+
+                <div class="proj-stack">
+
+                    <!-- Project 1: Payoo
+                 Paste the links below. Leave data-live empty if there is no live site (a message shows instead).
+                 Leave data-repo empty to hide the GitHub button. -->
+                    <article class="proj-panel" data-live="" data-repo="">
+                        <div
+                            class="wrap grid w-full gap-8 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-stretch lg:gap-12 lg:py-0 3xl:gap-20">
+
+                            <div class="flex flex-col gap-6 lg:justify-center lg:gap-8">
+                                <p class="reveal font-mono text-sm text-ink-900/60 3xl:text-base 4xl:text-2xl">01 /
+                                    Project
+                                </p>
+
+                                <div>
+                                    <h3
+                                        class="reveal [--d:100ms] font-display text-5xl leading-[1.02] text-ink-900 xs:text-6xl lg:text-6xl xl:text-7xl 3xl:text-8xl 4xl:text-9xl">
+                                        Payoo</h3>
+                                    <p
+                                        class="reveal [--d:200ms] mt-4 text-lg text-ink-900/80 xs:text-xl 3xl:mt-6 3xl:text-2xl 4xl:text-4xl">
+                                        Mobile financial services web app</p>
+                                    <p
+                                        class="reveal [--d:250ms] mt-4 max-w-md text-sm leading-relaxed text-ink-900/70 3xl:max-w-xl 3xl:text-base 4xl:max-w-3xl 4xl:text-2xl">
+                                        A mobile banking web app with 7+ features, including Add Money, Cash Out, and
+                                        Fund Transfer, plus live transaction tracking and input validation.</p>
+                                    <ul
+                                        class="reveal [--d:300ms] mt-5 flex flex-wrap gap-2 text-xs text-ink-900/80 3xl:mt-8 3xl:gap-3 3xl:text-sm 4xl:text-xl">
+                                        <li class="rounded-full border border-ink-900/20 px-3 py-1">HTML5</li>
+                                        <li class="rounded-full border border-ink-900/20 px-3 py-1">CSS3</li>
+                                        <li class="rounded-full border border-ink-900/20 px-3 py-1">Tailwind CSS</li>
+                                        <li class="rounded-full border border-ink-900/20 px-3 py-1">DaisyUI</li>
+                                        <li class="rounded-full border border-ink-900/20 px-3 py-1">JavaScript</li>
+                                    </ul>
+
+                                    <!-- Buttons: GitHub repo, then Live site beside it -->
+                                    <div
+                                        class="reveal mt-6 flex flex-wrap items-center gap-3 [--d:350ms] 3xl:mt-8 3xl:gap-4">
+                                        <a data-repo-link class="proj-btn proj-btn--outline">
+                                            <i class="fa-brands fa-github" aria-hidden="true"></i>
+                                            GitHub
+                                        </a>
+                                        <a data-live-link class="proj-btn proj-btn--solid">
+                                            Live site
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M7 17 17 7M8 7h9v9" />
+                                            </svg>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mockup: hover shows the View bubble, which opens the same link as Live site -->
+                            <a data-live-link aria-label="Open the Payoo live preview"
+                                class="proj-view reveal group relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-ink-900/10 bg-ink-900/5 shadow-[0_30px_60px_-30px_rgba(18,8,0,0.45)] [--d:150ms] lg:max-h-[calc(100svh-17rem)] lg:self-center">
+                                <div
+                                    class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_30%_20%,rgba(251,146,60,0.25),transparent_60%)] text-center">
+                                    <span class="font-display text-3xl text-ink-900/70 3xl:text-5xl">Payoo</span>
+                                    <span class="font-mono text-xs text-ink-900/40">Add assets/payoo.webp</span>
+                                </div>
+                                <img src="assets/payoo.webp"
+                                    alt="Screenshot of the Payoo mobile financial services web app" width="1600"
+                                    height="1000" loading="lazy" decoding="async"
+                                    class="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                                    onerror="this.remove()">
+                                <span class="proj-view__bubble" aria-hidden="true">View</span>
+                            </a>
+                        </div>
+                    </article>
+
+                    <!-- Project 2: Pawfect Care -->
+                    <article class="proj-panel" data-live="" data-repo="">
+                        <div
+                            class="wrap grid w-full gap-8 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-stretch lg:gap-12 lg:py-0 3xl:gap-20">
+
+                            <div class="flex flex-col gap-6 lg:justify-center lg:gap-8">
+                                <p class="reveal font-mono text-sm text-ink-900/60 3xl:text-base 4xl:text-2xl">02 /
+                                    Project
+                                </p>
+
+                                <div>
+                                    <h3
+                                        class="reveal [--d:100ms] font-display text-5xl leading-[1.02] text-ink-900 xs:text-6xl lg:text-6xl xl:text-7xl 3xl:text-8xl 4xl:text-9xl">
+                                        Pawfect Care</h3>
+                                    <p
+                                        class="reveal [--d:200ms] mt-4 text-lg text-ink-900/80 xs:text-xl 3xl:mt-6 3xl:text-2xl 4xl:text-4xl">
+                                        Pet daycare service system</p>
+                                    <p
+                                        class="reveal [--d:250ms] mt-4 max-w-md text-sm leading-relaxed text-ink-900/70 3xl:max-w-xl 3xl:text-base 4xl:max-w-3xl 4xl:text-2xl">
+                                        A full-stack daycare system with secure login, role-based access, 4 booking
+                                        categories, and full create, read, update, and delete for reservations.</p>
+                                    <ul
+                                        class="reveal [--d:300ms] mt-5 flex flex-wrap gap-2 text-xs text-ink-900/80 3xl:mt-8 3xl:gap-3 3xl:text-sm 4xl:text-xl">
+                                        <li class="rounded-full border border-ink-900/20 px-3 py-1">HTML5</li>
+                                        <li class="rounded-full border border-ink-900/20 px-3 py-1">CSS3</li>
+                                        <li class="rounded-full border border-ink-900/20 px-3 py-1">JavaScript</li>
+                                        <li class="rounded-full border border-ink-900/20 px-3 py-1">Django</li>
+                                    </ul>
+
+                                    <div
+                                        class="reveal mt-6 flex flex-wrap items-center gap-3 [--d:350ms] 3xl:mt-8 3xl:gap-4">
+                                        <a data-repo-link class="proj-btn proj-btn--outline">
+                                            <i class="fa-brands fa-github" aria-hidden="true"></i>
+                                            GitHub
+                                        </a>
+                                        <a data-live-link class="proj-btn proj-btn--solid">
+                                            Live site
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M7 17 17 7M8 7h9v9" />
+                                            </svg>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <a data-live-link aria-label="Open the Pawfect Care live preview"
+                                class="proj-view reveal group relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-ink-900/10 bg-ink-900/5 shadow-[0_30px_60px_-30px_rgba(18,8,0,0.45)] [--d:150ms] lg:max-h-[calc(100svh-17rem)] lg:self-center">
+                                <div
+                                    class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_30%_20%,rgba(251,146,60,0.25),transparent_60%)] text-center">
+                                    <span class="font-display text-3xl text-ink-900/70 3xl:text-5xl">Pawfect Care</span>
+                                    <span class="font-mono text-xs text-ink-900/40">Add assets/pawfect.webp</span>
+                                </div>
+                                <img src="assets/pawfect.webp" alt="Screenshot of the Pawfect Care pet daycare system"
+                                    width="1600" height="1000" loading="lazy" decoding="async"
+                                    class="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                                    onerror="this.remove()">
+                                <span class="proj-view__bubble" aria-hidden="true">View</span>
+                            </a>
+                        </div>
+                    </article>
+                </div>
             </div>
         </section>
 
@@ -825,6 +1438,125 @@
                 }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
                 io.observe(grid);
             }
+        })();
+    </script>
+
+    <script>
+        /* Projects:
+           1) Wires each project's buttons from its data-live / data-repo attributes.
+              No live link: clicking Live site or the mockup shows a short message instead.
+              No repo link: the GitHub button is hidden.
+           2) The round View bubble follows the mouse over the mockup.
+           3) On desktop the heading stays pinned and the projects swap beneath it as you scroll. */
+        (function () {
+            var NO_PREVIEW = 'No preview available at this moment';
+            var toast = document.getElementById('projToast');
+            var toastTimer = 0;
+
+            function showToast(msg) {
+                if (!toast) return;
+                toast.textContent = msg;
+                toast.dataset.show = 'true';
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () { toast.dataset.show = 'false'; }, 2600);
+            }
+
+            /* Adds https:// if you forget it, so the link never becomes a broken relative path */
+            function clean(url) {
+                url = (url || '').trim();
+                if (!url) return '';
+                return /^https?:\/\//i.test(url) ? url : 'https://' + url;
+            }
+
+            document.querySelectorAll('.proj-panel').forEach(function (panel) {
+                var live = clean(panel.dataset.live);
+                var repo = clean(panel.dataset.repo);
+
+                /* Live site button + the View mockup link */
+                panel.querySelectorAll('[data-live-link]').forEach(function (a) {
+                    if (live) {
+                        a.href = live;
+                        a.target = '_blank';
+                        a.rel = 'noopener';
+                    } else {
+                        a.removeAttribute('href');
+                        a.setAttribute('role', 'button');
+                        a.setAttribute('tabindex', '0');
+                        a.setAttribute('aria-disabled', 'true');
+                        a.addEventListener('click', function (e) { e.preventDefault(); showToast(NO_PREVIEW); });
+                        a.addEventListener('keydown', function (e) {
+                            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showToast(NO_PREVIEW); }
+                        });
+                    }
+                });
+
+                /* GitHub button */
+                panel.querySelectorAll('[data-repo-link]').forEach(function (a) {
+                    if (repo) {
+                        a.href = repo;
+                        a.target = '_blank';
+                        a.rel = 'noopener';
+                    } else {
+                        a.style.display = 'none';
+                    }
+                });
+            });
+
+            /* View bubble follows the mouse */
+            document.querySelectorAll('.proj-view').forEach(function (box) {
+                function move(e) {
+                    var r = box.getBoundingClientRect();
+                    box.style.setProperty('--x', (e.clientX - r.left) + 'px');
+                    box.style.setProperty('--y', (e.clientY - r.top) + 'px');
+                }
+                box.addEventListener('pointerenter', move);
+                box.addEventListener('pointermove', move);
+            });
+
+            /* Pinned stage on desktop */
+            var track = document.getElementById('projects');
+            if (!track) return;
+            var panels = Array.prototype.slice.call(track.querySelectorAll('.proj-panel'));
+            if (panels.length < 2) return;
+
+            var mq = window.matchMedia('(min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)');
+            var ticking = false;
+
+            function clamp(v) { return Math.min(1, Math.max(0, v)); }
+            function ease(v) { return v * v * (3 - 2 * v); }
+
+            function reset() {
+                panels.forEach(function (p) {
+                    p.style.transform = '';
+                    p.style.opacity = '';
+                    p.style.pointerEvents = '';
+                });
+            }
+
+            function update() {
+                ticking = false;
+                if (!mq.matches) { reset(); return; }
+
+                var vh = window.innerHeight;
+                var t = Math.min(panels.length - 1, Math.max(0, -track.getBoundingClientRect().top / vh));
+
+                panels.forEach(function (p, i) {
+                    var enter = i === 0 ? 1 : ease(clamp(t - (i - 1)));
+                    var leave = clamp(t - i);
+                    p.style.transform = 'translate3d(0,' + ((1 - enter) * 100).toFixed(2) + '%,0) scale(' + (1 - leave * 0.06).toFixed(4) + ')';
+                    p.style.opacity = (1 - clamp(leave * 1.6)).toFixed(3);
+                    p.style.pointerEvents = (enter > 0.5 && leave < 0.5) ? 'auto' : 'none';
+                });
+            }
+
+            function request() {
+                if (!ticking) { ticking = true; requestAnimationFrame(update); }
+            }
+
+            window.addEventListener('scroll', request, { passive: true });
+            window.addEventListener('resize', request);
+            if (mq.addEventListener) mq.addEventListener('change', request);
+            update();
         })();
     </script>
 
