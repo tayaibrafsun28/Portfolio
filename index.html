@@ -449,6 +449,531 @@
                 animation: none;
             }
         }
+
+        /* ===== Achievements book ===== */
+        #achievements {
+            overflow-x: clip;
+        }
+
+        .book-stage {
+            --paper: #f3ead8;
+            --paper-2: #ebe0c9;
+            --ink: #120800;
+            --cover: #5a2a0c;
+            --cover-dark: #3a1a06;
+            --gold: #c58a3d;
+            position: relative;
+            max-width: 68rem;
+            margin: 3rem auto 0;
+            padding: 0 3.25rem;
+        }
+
+        .book {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: minmax(0, 1fr);
+            perspective: 2400px;
+            border-radius: 6px;
+            background: var(--paper);
+            border: 3px solid var(--cover);
+            box-shadow:
+                0 0 0 3px var(--cover-dark),
+                0 40px 70px -30px rgba(0, 0, 0, 0.9),
+                0 0 60px -20px rgba(251, 146, 60, 0.25);
+            aspect-ratio: 2 / 1.15;
+            min-height: 26rem;
+        }
+
+        /* Spine shadow */
+        .book::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 3.5rem;
+            transform: translateX(-50%);
+            z-index: 3;
+            pointer-events: none;
+            background: linear-gradient(to right,
+                    rgba(90, 42, 12, 0) 0%,
+                    rgba(90, 42, 12, 0.22) 45%,
+                    rgba(90, 42, 12, 0.34) 50%,
+                    rgba(90, 42, 12, 0.22) 55%,
+                    rgba(90, 42, 12, 0) 100%);
+        }
+
+        /* Bookmark ribbon */
+        .book::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: -1.1rem;
+            width: 1.5rem;
+            height: 1.6rem;
+            transform: translateX(-50%);
+            background: var(--cover);
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+            z-index: 4;
+        }
+
+        .page {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            padding: 1.5rem;
+            background-color: var(--paper);
+            background-image:
+                radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.45), transparent 55%),
+                repeating-linear-gradient(0deg, rgba(90, 42, 12, 0.025) 0 1px, transparent 1px 3px);
+        }
+
+        .page--left {
+            padding-bottom: 2.4rem;
+            /* room for the page number */
+            border-right: 1px solid rgba(90, 42, 12, 0.18);
+            border-radius: 3px 0 0 3px;
+        }
+
+        .page--right {
+            justify-content: center;
+            border-radius: 0 3px 3px 0;
+        }
+
+        /* ----- Left page: photo ----- */
+        .plate {
+            position: relative;
+            flex: 1 1 auto;
+            min-height: 0;
+            margin: 0;
+            padding: 0.7rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .plate::before,
+        .plate::after {
+            content: "";
+            position: absolute;
+            width: 1.6rem;
+            height: 1.6rem;
+            border: 2px solid var(--cover);
+            pointer-events: none;
+        }
+
+        .plate::before {
+            top: 0;
+            left: 0;
+            border-right: 0;
+            border-bottom: 0;
+        }
+
+        .plate::after {
+            bottom: 0;
+            right: 0;
+            border-left: 0;
+            border-top: 0;
+        }
+
+        .plate__photo {
+            position: relative;
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: hidden;
+            border-radius: 3px;
+            background: var(--ink);
+            box-shadow: 0 10px 24px -12px rgba(18, 8, 0, 0.7);
+        }
+
+        /* Image is absolutely placed so it can never push the page taller */
+        .plate__photo img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Shown if the image file is missing */
+        .plate__fallback {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            color: rgba(243, 234, 216, 0.55);
+            font-size: 0.8rem;
+            text-align: center;
+            background: radial-gradient(circle at 30% 20%, rgba(251, 146, 60, 0.3), transparent 60%), #1a0e05;
+        }
+
+        .plate__fallback i {
+            font-size: 2rem;
+            color: #fb923c;
+        }
+
+        /* ----- Right page: award details ----- */
+        .entry {
+            padding: 0.5rem 1.4rem 0.5rem 1.8rem;
+        }
+
+        .entry__top {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: rgba(90, 42, 12, 0.7);
+            font-size: 0.64rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+        }
+
+        .entry__top::before,
+        .entry__top::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: rgba(197, 138, 61, 0.55);
+        }
+
+        .entry__sem {
+            display: inline-block;
+            margin-top: 1.1rem;
+            padding: 0.45rem 1.1rem;
+            border: 1px solid rgba(90, 42, 12, 0.3);
+            border-radius: 3px;
+            background: rgba(251, 146, 60, 0.18);
+            color: var(--cover);
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+
+        .entry__title {
+            margin-top: 0.9rem;
+            font-family: "Playfair Display", Georgia, serif;
+            font-weight: 700;
+            font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+            line-height: 1.12;
+            color: var(--ink);
+        }
+
+        .entry__date {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-top: 0.7rem;
+            color: rgba(18, 8, 0, 0.65);
+            font-style: italic;
+            font-size: 0.95rem;
+        }
+
+        .entry__date::before,
+        .entry__date::after {
+            content: "";
+            width: 1.4rem;
+            height: 1px;
+            background: var(--gold);
+        }
+
+        .entry__rule {
+            position: relative;
+            height: 1px;
+            margin: 1.3rem 0;
+            background: rgba(197, 138, 61, 0.55);
+        }
+
+        .entry__rule::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 7px;
+            height: 7px;
+            background: var(--gold);
+            transform: translate(-50%, -50%) rotate(45deg);
+        }
+
+        .entry__gpa {
+            display: flex;
+            align-items: baseline;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .entry__gpa-num {
+            font-family: "Playfair Display", Georgia, serif;
+            font-weight: 700;
+            font-size: clamp(2.2rem, 3.6vw, 3.4rem);
+            line-height: 1;
+            color: var(--cover);
+        }
+
+        .entry__gpa-of {
+            font-size: 1rem;
+            color: rgba(18, 8, 0, 0.55);
+        }
+
+        .entry__gpa-label {
+            width: 100%;
+            margin-top: 0.25rem;
+            font-size: 0.68rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: rgba(18, 8, 0, 0.55);
+        }
+
+        .entry__sign {
+            margin-top: 1.4rem;
+            padding-bottom: 0.2rem;
+            border-bottom: 1px solid rgba(90, 42, 12, 0.35);
+            font-family: "Great Vibes", cursive;
+            font-size: 1.9rem;
+            line-height: 1.2;
+            color: #8a3f10;
+        }
+
+        .entry__dept {
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            color: rgba(18, 8, 0, 0.7);
+        }
+
+        .entry__dept b {
+            display: block;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .entry__foot {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.2rem;
+            padding-top: 0.7rem;
+            border-top: 1px solid rgba(90, 42, 12, 0.15);
+            font-size: 0.6rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: rgba(18, 8, 0, 0.4);
+        }
+
+        .page__no {
+            position: absolute;
+            bottom: 0.6rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            font-style: italic;
+            color: rgba(90, 42, 12, 0.5);
+        }
+
+        /* ----- Page flip: a leaf that turns around the spine ----- */
+        .leaf {
+            display: none;
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 50%;
+            z-index: 6;
+            transform-style: preserve-3d;
+            transition: transform 1s cubic-bezier(.645, .045, .355, 1);
+            pointer-events: none;
+        }
+
+        .leaf[data-dir="next"] {
+            left: 50%;
+            transform-origin: left center;
+        }
+
+        .leaf[data-dir="prev"] {
+            left: 0;
+            transform-origin: right center;
+        }
+
+        .leaf__face {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            background: var(--paper);
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            box-shadow: 0 0 40px rgba(18, 8, 0, 0.35);
+        }
+
+        .leaf__back {
+            transform: rotateY(180deg);
+        }
+
+        .leaf__face>.page {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ----- Arrows: same brown as the book ----- */
+        .book-arrow {
+            position: absolute;
+            top: 50%;
+            z-index: 7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 3.25rem;
+            height: 3.25rem;
+            margin-top: -1.6rem;
+            border-radius: 9999px;
+            border: 2px solid rgba(243, 234, 216, 0.28);
+            background: var(--cover);
+            color: #f3ead8;
+            box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.8);
+            cursor: pointer;
+            transition: transform .25s ease, background-color .25s ease;
+        }
+
+        .book-arrow:hover {
+            transform: scale(1.08);
+            background: #7a3b12;
+        }
+
+        .book-arrow:focus-visible {
+            outline: 2px solid #f3ead8;
+            outline-offset: 3px;
+        }
+
+        .book-arrow svg {
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+
+        .book-arrow--prev {
+            left: 0;
+        }
+
+        .book-arrow--next {
+            right: 0;
+        }
+
+        /* ----- Dots ----- */
+        .book-dots {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 2.2rem;
+        }
+
+        .book-dot {
+            width: 0.6rem;
+            height: 0.6rem;
+            padding: 0;
+            border: 0;
+            border-radius: 9999px;
+            background: rgba(243, 234, 216, 0.25);
+            cursor: pointer;
+            transition: width .3s ease, background-color .3s ease;
+        }
+
+        .book-dot[aria-current="true"] {
+            width: 2rem;
+            background: #fb923c;
+        }
+
+        .book-dot:focus-visible {
+            outline: 2px solid #f3ead8;
+            outline-offset: 3px;
+        }
+
+        .book-hint {
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.8rem;
+            font-style: italic;
+            color: rgba(243, 234, 216, 0.5);
+        }
+
+        /* ----- Tablets and phones: pages stack, no flip ----- */
+        @media (max-width: 899px) {
+            .book-stage {
+                padding: 0;
+            }
+
+            .book {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto;
+                aspect-ratio: auto;
+                min-height: 0;
+                perspective: none;
+            }
+
+            .book::before {
+                display: none;
+            }
+
+            .leaf {
+                display: none !important;
+            }
+
+            .page--left {
+                border-right: 0;
+                border-bottom: 1px solid rgba(90, 42, 12, 0.18);
+                border-radius: 3px 3px 0 0;
+            }
+
+            .page--right {
+                border-radius: 0 0 3px 3px;
+                padding-bottom: 2.2rem;
+            }
+
+            .plate {
+                flex: none;
+            }
+
+            .plate__photo {
+                flex: none;
+                aspect-ratio: 4 / 3;
+            }
+
+            .entry {
+                padding: 0.5rem 0.4rem;
+            }
+
+            .book-arrow {
+                position: static;
+                margin: 1.5rem 0.4rem 0;
+                display: inline-flex;
+            }
+
+            .book-nav {
+                display: flex;
+                justify-content: center;
+            }
+
+            .book-dots {
+                margin-top: 1.2rem;
+            }
+        }
+
+        @media (min-width: 900px) {
+            .book-nav {
+                display: contents;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .leaf {
+                display: none !important;
+            }
+
+            .book-arrow,
+            .book-dot {
+                transition: none;
+            }
+        }
     </style>
 </head>
 
@@ -1083,6 +1608,98 @@
             </div>
         </section>
 
+        <!-- Achievements -->
+
+        <section id="achievements" class="relative isolate bg-ink-900 text-slate-200">
+
+            <div aria-hidden="true"
+                class="pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(to_right,rgba(243,234,216,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(243,234,216,0.08)_1px,transparent_1px)] [background-position:center_top] [background-size:56px_56px] md:[background-size:80px_80px] 3xl:[background-size:96px_96px] 4xl:[background-size:164px_164px]">
+            </div>
+
+            <div class="wrap pt-24 pb-20 md:pt-28 md:pb-24">
+                <h2
+                    class="reveal text-center font-display text-[2rem] leading-[1.12] text-cream xs:text-4xl lg:text-5xl 3xl:text-6xl 4xl:text-8xl">
+                    Academic <span class="text-accent">Achievements</span></h2>
+                <p
+                    class="reveal [--d:100ms] mx-auto mt-4 max-w-xl text-center text-sm text-slate-400 md:text-base 3xl:max-w-2xl 3xl:text-lg 4xl:max-w-4xl 4xl:text-2xl">
+                    Dean's Awards earned for academic performance at the University of Asia Pacific.
+                </p>
+
+                <div class="book-stage reveal [--d:200ms]" id="awardBook" role="region" aria-roledescription="carousel"
+                    aria-label="Academic awards" tabindex="0">
+
+                    <div class="book" id="book">
+
+                        <!-- Left page: photo -->
+                        <div class="page page--left" id="pageLeft">
+                            <figure class="plate">
+                                <div class="plate__photo">
+                                    <div class="plate__fallback"><i class="fa-solid fa-image"
+                                            aria-hidden="true"></i>Photo coming soon</div>
+                                    <img id="bkImg" src="" alt="" loading="lazy" decoding="async"
+                                        onerror="this.style.display='none'">
+                                </div>
+                            </figure>
+                            <span class="page__no" id="bkNoL">&ndash; 1 &ndash;</span>
+                        </div>
+
+                        <!-- Right page: award details -->
+                        <div class="page page--right" id="pageRight" aria-live="polite">
+                            <div class="entry">
+                                <div class="entry__top" id="bkTop">Award No. 01</div>
+                                <span class="entry__sem" id="bkSem">Spring 2025</span>
+                                <h3 class="entry__title" id="bkTitle">Dean's Award</h3>
+                                <p class="entry__date" id="bkDate">Issued 1 January 2026</p>
+
+                                <div class="entry__rule" aria-hidden="true"></div>
+
+                                <div class="entry__gpa">
+                                    <span class="entry__gpa-num" id="bkGpa">3.90</span>
+                                    <span class="entry__gpa-of">/ 4.00</span>
+                                    <span class="entry__gpa-label">Semester GPA</span>
+                                </div>
+
+                                <p class="entry__sign" aria-hidden="true">Tayaib Rafsun</p>
+                                <p class="entry__dept">
+                                    <b>Department of Computer Science and Engineering</b>
+                                    University of Asia Pacific
+                                </p>
+
+                                <div class="entry__foot"><span>UAP &middot; CSE</span><span id="bkCount">1 of 3</span>
+                                </div>
+                            </div>
+                            <span class="page__no" id="bkNoR">&ndash; 2 &ndash;</span>
+                        </div>
+
+                        <!-- The turning leaf (filled by the script) -->
+                        <div class="leaf" id="leaf" data-dir="next" aria-hidden="true">
+                            <div class="leaf__face leaf__front" id="leafFront"></div>
+                            <div class="leaf__face leaf__back" id="leafBack"></div>
+                        </div>
+                    </div>
+
+                    <div class="book-nav">
+                        <button type="button" class="book-arrow book-arrow--prev" id="bkPrev"
+                            aria-label="Previous award">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m15 5-7 7 7 7" />
+                            </svg>
+                        </button>
+                        <button type="button" class="book-arrow book-arrow--next" id="bkNext" aria-label="Next award">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m9 5 7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="book-dots" id="bkDots" role="tablist" aria-label="Choose an award"></div>
+                    <p class="book-hint">Turn the pages with the arrows or arrow keys</p>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <script>
@@ -1524,6 +2141,144 @@
             document.addEventListener('mouseup', function () { el.dataset.down = 'false'; });
             document.documentElement.addEventListener('mouseleave', function () { el.dataset.on = 'false'; });
             document.documentElement.addEventListener('mouseenter', function () { if (started) el.dataset.on = 'true'; });
+        })();
+    </script>
+
+    <script>
+        (function () {
+            /* ===== EDIT THIS LIST (placeholders: replace with your real details) =====
+               sem = semester, title = award name, date = date of issue,
+               gpa = semester GPA out of 4.00, img = photo in /assets */
+            var AWARDS = [
+                { sem: 'Spring 2024', title: "Dean's Award", date: '16 April 2025', gpa: '3.79', img: 'assets/Spring2024.webp' },
+                { sem: 'Fall 2024', title: "Dean's Award", date: '14 October 2025', gpa: '3.79', img: 'assets/Fall2024.webp' },
+                { sem: 'Spring 2025', title: "Dean's Award", date: '3 May 2026', gpa: '3.85', img: 'assets/Spring2025.webp' }
+            ];
+            var DURATION = 1000; /* flip time in ms: keep in sync with "transition: transform 1s" in the CSS */
+
+            var book = document.getElementById('book');
+            if (!book || !AWARDS.length) return;
+
+            var $ = function (id) { return document.getElementById(id); };
+            var stage = $('awardBook'), img = $('bkImg'), dotsBox = $('bkDots');
+            var leaf = $('leaf'), leafFront = $('leafFront'), leafBack = $('leafBack');
+            var pages = { left: $('pageLeft'), right: $('pageRight') };
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var small = window.matchMedia('(max-width: 899px)');
+            var i = 0, busy = false;
+
+            function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+            /* Fill one page (left or right) with award number n */
+            function fillSide(side, n) {
+                var a = AWARDS[n];
+                if (side === 'left') {
+                    img.style.display = '';
+                    img.src = a.img;
+                    img.alt = 'Tayaib Rafsun receiving the ' + a.title + ' for ' + a.sem;
+                    $('bkNoL').textContent = '\u2013 ' + (n * 2 + 1) + ' \u2013';
+                } else {
+                    $('bkTop').textContent = 'Award No. ' + pad(n + 1);
+                    $('bkSem').textContent = a.sem;
+                    $('bkTitle').textContent = a.title;
+                    $('bkDate').textContent = 'Issued ' + a.date;
+                    $('bkGpa').textContent = a.gpa;
+                    $('bkCount').textContent = (n + 1) + ' of ' + AWARDS.length;
+                    $('bkNoR').textContent = '\u2013 ' + (n * 2 + 2) + ' \u2013';
+                }
+            }
+
+            function setDots(n) {
+                Array.prototype.forEach.call(dotsBox.children, function (d, k) {
+                    d.setAttribute('aria-current', String(k === n));
+                });
+            }
+
+            /* Copy a page into a leaf face (ids removed so nothing is duplicated) */
+            function cloneInto(face, page) {
+                var c = page.cloneNode(true);
+                c.removeAttribute('id');
+                c.removeAttribute('aria-live');
+                Array.prototype.forEach.call(c.querySelectorAll('[id]'), function (el) { el.removeAttribute('id'); });
+                face.innerHTML = '';
+                face.appendChild(c);
+            }
+
+            /* Turn to award n. dir = 'next' (leaf lifts from the right) or 'prev' (from the left) */
+            function go(n, dir) {
+                n = (n + AWARDS.length) % AWARDS.length;
+                if (n === i || busy) return;
+                var old = i;
+                i = n;
+
+                if (reduce || small.matches) {
+                    fillSide('left', n); fillSide('right', n); setDots(n);
+                    return;
+                }
+
+                busy = true;
+                var start = dir === 'next' ? 'right' : 'left';   /* side the leaf lifts from */
+                var land = dir === 'next' ? 'left' : 'right';  /* side the leaf lands on */
+
+                cloneInto(leafFront, pages[start]);   /* old page on the front of the leaf */
+                fillSide(start, n);                   /* new page appears underneath */
+                fillSide(land, n);
+                cloneInto(leafBack, pages[land]);     /* new page on the back of the leaf */
+                fillSide(land, old);                  /* landing side keeps the old page until the leaf covers it */
+                setDots(n);
+
+                leaf.dataset.dir = dir;
+                leaf.style.transition = 'none';
+                leaf.style.transform = 'rotateY(0deg)';
+                leaf.style.display = 'block';
+                void leaf.offsetWidth;                /* apply the start position before animating */
+                leaf.style.transition = '';
+                leaf.style.transform = 'rotateY(' + (dir === 'next' ? -180 : 180) + 'deg)';
+
+                setTimeout(function () {
+                    fillSide(land, n);                /* leaf now covers this side: swap for real */
+                    leaf.style.display = 'none';
+                    busy = false;
+                }, DURATION + 40);
+            }
+
+            /* Dots */
+            AWARDS.forEach(function (a, k) {
+                var d = document.createElement('button');
+                d.type = 'button';
+                d.className = 'book-dot';
+                d.setAttribute('role', 'tab');
+                d.setAttribute('aria-label', a.sem + ' ' + a.title);
+                d.addEventListener('click', function () { go(k, k > i ? 'next' : 'prev'); });
+                dotsBox.appendChild(d);
+            });
+
+            $('bkPrev').addEventListener('click', function () { go(i - 1, 'prev'); });
+            $('bkNext').addEventListener('click', function () { go(i + 1, 'next'); });
+
+            /* Arrow keys while the book is focused or hovered */
+            var hover = false;
+            stage.addEventListener('mouseenter', function () { hover = true; });
+            stage.addEventListener('mouseleave', function () { hover = false; });
+            document.addEventListener('keydown', function (e) {
+                if (!hover && !stage.contains(document.activeElement)) return;
+                if (e.key === 'ArrowLeft') go(i - 1, 'prev');
+                if (e.key === 'ArrowRight') go(i + 1, 'next');
+            });
+
+            /* Swipe on touch screens */
+            var sx = null;
+            stage.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+            stage.addEventListener('touchend', function (e) {
+                if (sx === null) return;
+                var dx = e.changedTouches[0].clientX - sx;
+                if (Math.abs(dx) > 50) go(dx < 0 ? i + 1 : i - 1, dx < 0 ? 'next' : 'prev');
+                sx = null;
+            }, { passive: true });
+
+            fillSide('left', 0);
+            fillSide('right', 0);
+            setDots(0);
         })();
     </script>
 </body>
