@@ -24,27 +24,34 @@
 
     <link rel="stylesheet" href="output.css">
 
-    <!-- Education + Skills + Projects + Achievements styles (kept here so they work without rebuilding Tailwind) -->
+    <!-- Education + Skills + Projects + Achievements + Contact styles (kept here so they work without rebuilding Tailwind) -->
     <style>
         /* ===== Education timeline =====
+           Everything is sized in em, so the whole timeline scales with one font-size (set on .edu-timeline).
+           The list is a grid whose rows are all the same height (grid-auto-rows: 1fr), so every card ends up the same size.
            Phones: one column with the line on the left.
-           768px and up: the line sits in the middle and the cards alternate right, left, right. */
+           768px and up: the line sits in the middle and the cards zigzag, overlapping vertically so the
+           timeline stays short. Each <li> has style="--r:N" (its row). Row N starts half-way down item N-1. */
         .edu-timeline {
             position: relative;
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-            margin: 3rem 0 0;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            grid-auto-rows: 1fr;
+            gap: 1.1em;
+            width: 100%;
+            margin: 2.5rem 0 0;
             padding: 0;
             list-style: none;
+            font-size: 0.875rem;
         }
 
+        /* The vertical line: runs the full height, from the top edge of the first card to the bottom of the last */
         .edu-timeline::before {
             content: "";
             position: absolute;
-            top: 1rem;
+            top: 0;
             bottom: 0;
-            left: 14px;
+            left: calc(1.15em - 2px);
             width: 4px;
             border-radius: 9999px;
             background: rgba(251, 146, 60, 0.5);
@@ -52,50 +59,68 @@
 
         .edu-item {
             position: relative;
-            padding-left: 3.5rem;
+            display: flex;
+            padding-left: 3.6em;
         }
 
-        /* Round graduation-cap marker on the line */
+        /* Short line joining the marker to its card */
+        .edu-item::before {
+            content: "";
+            position: absolute;
+            left: 2.3em;
+            top: calc(50% - 1px);
+            width: 1.3em;
+            height: 2px;
+            background: rgba(251, 146, 60, 0.5);
+        }
+
+        /* Round graduation-cap marker on the line, level with the middle of its card */
         .edu-node {
             position: absolute;
             left: 0;
-            top: 1.25rem;
+            top: 50%;
             z-index: 1;
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 2rem;
-            height: 2rem;
+            width: 2.3em;
+            height: 2.3em;
+            margin-top: -1.15em;
             border-radius: 9999px;
             background: #fb923c;
             color: #120800;
-            box-shadow: 0 0 0 4px #120800;
+            box-shadow: 0 0 0 0.3em #120800;
         }
 
         .edu-node svg {
-            width: 1rem;
-            height: 1rem;
+            width: 1.1em;
+            height: 1.1em;
         }
 
+        /* Solid cream card: the background grid never shows through */
         .edu-card {
-            font-size: 0.9375rem;
-            padding: 1.5em;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 1rem;
-            background: rgba(243, 234, 216, 0.06);
-            box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.8);
-            transition: border-color .3s ease, background-color .3s ease;
+            flex: 1 1 0;
+            min-width: 0;
+            padding: 1.15em 1.25em;
+            border: 1px solid rgba(18, 8, 0, 0.08);
+            border-radius: 1em;
+            background: #f3ead8;
+            color: #120800;
+            box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.9);
+            transition: transform .3s ease, box-shadow .3s ease;
         }
 
         .edu-card:hover {
-            border-color: rgba(251, 146, 60, 0.4);
-            background: rgba(243, 234, 216, 0.09);
+            transform: translateY(-3px);
+            box-shadow: 0 22px 36px -18px rgba(251, 146, 60, 0.5), 0 14px 30px -18px rgba(0, 0, 0, 0.9);
         }
 
-        .edu-title {
-            font-size: 1.45em;
-            line-height: 1.2;
-            color: #f3ead8;
+        .edu-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5em 0.9em;
         }
 
         /* Date chip */
@@ -103,14 +128,12 @@
             display: inline-flex;
             align-items: center;
             gap: 0.4em;
-            margin-top: 0.8em;
-            padding: 0.3em 0.9em;
-            border: 1px solid rgba(251, 146, 60, 0.45);
+            padding: 0.3em 0.8em;
             border-radius: 9999px;
-            background: rgba(251, 146, 60, 0.12);
-            color: #fb923c;
+            background: #fb923c;
+            color: #120800;
             font-size: 0.8em;
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .edu-date svg {
@@ -118,71 +141,78 @@
             height: 1.05em;
         }
 
-        .edu-school {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.4em 1em;
-            margin-top: 0.9em;
-        }
-
-        .edu-school b {
-            color: #fb923c;
-            font-weight: 700;
-        }
-
-        .edu-place {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35em;
-            color: rgba(203, 213, 225, 0.65);
-            font-size: 0.82em;
-        }
-
-        .edu-place svg {
-            width: 1em;
-            height: 1em;
-            color: #fb923c;
-        }
-
-        .edu-group {
-            margin-top: 0.7em;
-            color: rgba(203, 213, 225, 0.65);
-            font-size: 0.9em;
-        }
-
-        /* Result line */
+        /* Result */
         .edu-grade {
             display: flex;
             align-items: baseline;
-            gap: 0.5em;
-            margin-top: 1.1em;
-            padding-top: 0.9em;
-            border-top: 1px solid rgba(243, 234, 216, 0.1);
+            gap: 0.4em;
+            margin: 0;
         }
 
         .edu-grade-label {
-            color: rgba(203, 213, 225, 0.65);
-            font-size: 0.78em;
-            font-weight: 600;
+            color: rgba(18, 8, 0, 0.55);
+            font-size: 0.72em;
+            font-weight: 700;
             letter-spacing: 0.14em;
             text-transform: uppercase;
         }
 
         .edu-grade-num {
-            color: #f3ead8;
-            font-size: 1.5em;
+            color: #120800;
+            font-size: 1.45em;
             line-height: 1;
         }
 
         .edu-grade-of {
-            color: rgba(203, 213, 225, 0.55);
-            font-size: 0.9em;
+            color: rgba(18, 8, 0, 0.5);
+            font-size: 0.85em;
+        }
+
+        .edu-title {
+            margin-top: 0.75em;
+            font-size: 1.3em;
+            line-height: 1.2;
+            color: #49220c;
+        }
+
+        /* Institution name on its own line, with the location always right underneath it */
+        .edu-school {
+            margin: 0.6em 0 0;
+        }
+
+        .edu-school b {
+            display: block;
+            color: #c2410c;
+            font-weight: 700;
+        }
+
+        .edu-place {
+            display: flex;
+            align-items: center;
+            gap: 0.35em;
+            margin-top: 0.3em;
+            color: rgba(18, 8, 0, 0.6);
+            font-size: 0.85em;
+        }
+
+        .edu-place svg {
+            width: 1em;
+            height: 1em;
+            flex: none;
+            color: #c2410c;
+        }
+
+        .edu-group {
+            margin-top: 0.35em;
+            color: rgba(18, 8, 0, 0.6);
+            font-size: 0.85em;
         }
 
         @media (min-width: 768px) {
             .edu-timeline {
-                gap: 2rem;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                column-gap: 0;
+                row-gap: 1.2em;
             }
 
             .edu-timeline::before {
@@ -191,84 +221,67 @@
             }
 
             .edu-item {
-                width: 50%;
-                padding: 0 3rem 0 0;
+                grid-column: 1;
+                grid-row: var(--r) / span 2;
+                padding: 0 3.2em 0 0;
             }
 
             .edu-item--right {
-                margin-left: 50%;
-                padding: 0 0 0 3rem;
+                grid-column: 2;
+                padding: 0 0 0 3.2em;
             }
 
             .edu-node {
                 left: auto;
-                right: -1rem;
+                right: -1.15em;
             }
 
             .edu-item--right .edu-node {
                 right: auto;
-                left: -1rem;
+                left: -1.15em;
+            }
+
+            .edu-item::before {
+                left: auto;
+                right: 1.15em;
+                width: 2.05em;
+            }
+
+            .edu-item--right::before {
+                right: auto;
+                left: 1.15em;
+            }
+
+            .edu-card {
+                max-width: 30em;
+                margin-left: auto;
+            }
+
+            .edu-item--right .edu-card {
+                margin-left: 0;
             }
         }
 
         @media (min-width: 1920px) {
-            .edu-card {
-                font-size: 1.1rem;
+            .edu-timeline {
+                font-size: 1rem;
+                margin-top: 3.5rem;
             }
         }
 
         @media (min-width: 2560px) {
-            .edu-card {
-                font-size: 1.5rem;
-            }
-
-            .edu-node {
-                width: 2.6rem;
-                height: 2.6rem;
-            }
-
-            .edu-node svg {
-                width: 1.3rem;
-                height: 1.3rem;
-            }
-
-            .edu-item {
-                padding-left: 4.4rem;
-            }
-
-            .edu-timeline::before {
-                width: 6px;
-                left: 17px;
-            }
-        }
-
-        @media (min-width: 2560px) and (min-width: 768px) {
-            .edu-timeline::before {
-                left: 50%;
-                margin-left: -3px;
-            }
-
-            .edu-item {
-                padding: 0 4rem 0 0;
-            }
-
-            .edu-item--right {
-                padding: 0 0 0 4rem;
-            }
-
-            .edu-node {
-                right: -1.3rem;
-            }
-
-            .edu-item--right .edu-node {
-                right: auto;
-                left: -1.3rem;
+            .edu-timeline {
+                font-size: 1.4rem;
             }
         }
 
         @media (prefers-reduced-motion: reduce) {
             .edu-card {
                 transition: none;
+            }
+
+            .edu-card:hover {
+                transform: none;
             }
         }
 
@@ -394,7 +407,7 @@
         /* Projects: one pinned stage. The heading stays put and the projects swap underneath it.
            Visitors with reduce-motion on, or screens under 1024px wide or 700px tall, get a plain stacked list. */
         .proj-panel+.proj-panel {
-            border-top: 1px solid rgba(18, 8, 0, 0.1);
+            border-top: 1px solid rgba(243, 234, 216, 0.1);
         }
 
         @media (min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
@@ -434,7 +447,7 @@
             }
         }
 
-        /* Tech stack chips: --c is the technology's colour (icon + tint) */
+        /* Tech stack chips: --c is the technology's colour (icon + tint). Light chips stand out on the dark section. */
         .tech-chip {
             --c: #fb923c;
             display: inline-flex;
@@ -464,7 +477,7 @@
             box-shadow: 0 10px 20px -12px var(--c);
         }
 
-        /* Project buttons */
+        /* Project buttons (also used by the Contact form button) */
         .proj-btn {
             display: inline-flex;
             align-items: center;
@@ -475,7 +488,8 @@
             font-size: 0.875rem;
             font-weight: 600;
             line-height: 1.2;
-            transition: background-color .25s ease, color .25s ease, border-color .25s ease;
+            cursor: pointer;
+            transition: background-color .25s ease, color .25s ease, border-color .25s ease, opacity .25s ease;
         }
 
         .proj-btn i {
@@ -493,24 +507,29 @@
         }
 
         .proj-btn:focus-visible {
-            outline: 2px solid #120800;
+            outline: 2px solid #f3ead8;
             outline-offset: 2px;
         }
 
-        /* GitHub: solid dark, turns orange on hover */
-        .proj-btn--dark {
-            background: #120800;
-            border-color: #120800;
-            color: #f3ead8;
+        .proj-btn:disabled {
+            opacity: 0.6;
+            cursor: wait;
         }
 
-        .proj-btn--dark:hover {
-            background: #fb923c;
-            border-color: #fb923c;
+        /* GitHub: cream outline, fills cream on hover */
+        .proj-btn--outline {
+            color: #f3ead8;
+            border-color: rgba(243, 234, 216, 0.4);
+            background: transparent;
+        }
+
+        .proj-btn--outline:hover {
+            background: #f3ead8;
+            border-color: #f3ead8;
             color: #120800;
         }
 
-        /* Live site: solid orange, turns dark on hover */
+        /* Live site: solid orange, turns cream on hover */
         .proj-btn--solid {
             background: #fb923c;
             border-color: #fb923c;
@@ -518,9 +537,22 @@
         }
 
         .proj-btn--solid:hover {
+            background: #f3ead8;
+            border-color: #f3ead8;
+            color: #120800;
+        }
+
+        /* Send button on the cream contact form: solid dark, turns orange on hover */
+        .proj-btn--ink {
             background: #120800;
             border-color: #120800;
             color: #f3ead8;
+        }
+
+        .proj-btn--ink:hover {
+            background: #fb923c;
+            border-color: #fb923c;
+            color: #120800;
         }
 
         /* Mockup: dark overlay + a "View" bubble fixed in the centre of the image */
@@ -580,9 +612,10 @@
             outline-offset: 4px;
         }
 
-        /* The cursor dot stays visible over the mockup but turns dark, so it shows on the orange bubble */
+        /* Over a project image the cursor dot turns cream with a thin dark outline, so it shows on the image and on the orange bubble */
         body:has(.proj-view:hover) #cursor>div {
-            background-color: #120800;
+            background-color: #f3ead8;
+            box-shadow: 0 0 0 1.5px #120800;
         }
 
         /* Touch screens have no hover: no bubble, tapping the mockup just opens the link */
@@ -708,10 +741,12 @@
             --brown: #5a2a0c;
             /* accents printed on the pages */
             --gold: #c58a3d;
-            --cover: #14585a;
-            /* hardcover: deep teal, so it stands apart from the brown page and the cream paper */
-            --cover-hi: #1f7a7b;
-            --cover-dark: #0a3436;
+            --cover: #120800;
+            /* hardcover and arrow buttons: ink (#120800) */
+            --cover-hi: #2e1708;
+            /* a touch lighter, for the arrow hover */
+            --cover-dark: #050200;
+            /* thickness of the cover and the last page edge */
             --edge-a: #d9cdb0;
             /* the two tones of the page edges */
             --edge-b: #faf5e8;
@@ -751,7 +786,7 @@
             margin-inline: auto;
         }
 
-        /* The hardcover */
+        /* The hardcover (softer shadows, since the section behind it is cream) */
         .book {
             position: relative;
             height: var(--bh);
@@ -765,9 +800,8 @@
                 inset 0 0 0 1px rgba(255, 255, 255, 0.14),
                 inset 0 2px 4px rgba(255, 255, 255, 0.2),
                 0 7px 0 var(--cover-dark),
-                0 12px 0 rgba(0, 0, 0, 0.35),
-                0 3rem 4rem -2rem rgba(0, 0, 0, 0.9),
-                0 0 5rem -1.5rem rgba(251, 146, 60, 0.28);
+                0 12px 0 rgba(18, 8, 0, 0.28),
+                0 3rem 4rem -2rem rgba(18, 8, 0, 0.55);
         }
 
         /* Thin gold line printed on the cover */
@@ -1203,7 +1237,7 @@
             background: linear-gradient(to right, rgba(18, 8, 0, 0.55), rgba(18, 8, 0, 0) 70%);
         }
 
-        /* ----- Arrows: same colour as the cover ----- */
+        /* ----- Arrows: same colour as the cover (#120800) ----- */
         .book-arrow {
             position: absolute;
             top: 50%;
@@ -1218,7 +1252,7 @@
             border: 2px solid rgba(243, 234, 216, 0.35);
             background: var(--cover);
             color: #f3ead8;
-            box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 12px 24px -10px rgba(18, 8, 0, 0.6);
             cursor: pointer;
             transition: transform .25s ease, background-color .25s ease;
         }
@@ -1229,7 +1263,7 @@
         }
 
         .book-arrow:focus-visible {
-            outline: 2px solid #f3ead8;
+            outline: 2px solid #fb923c;
             outline-offset: 3px;
         }
 
@@ -1283,7 +1317,7 @@
             }
         }
 
-        /* ----- Dots ----- */
+        /* ----- Dots (dark on the cream section) ----- */
         .book-dots {
             display: flex;
             justify-content: center;
@@ -1297,7 +1331,7 @@
             padding: 0;
             border: 0;
             border-radius: 9999px;
-            background: rgba(243, 234, 216, 0.25);
+            background: rgba(18, 8, 0, 0.22);
             cursor: pointer;
             transition: width .3s ease, background-color .3s ease;
         }
@@ -1308,7 +1342,7 @@
         }
 
         .book-dot:focus-visible {
-            outline: 2px solid #f3ead8;
+            outline: 2px solid #120800;
             outline-offset: 3px;
         }
 
@@ -1317,7 +1351,7 @@
             text-align: center;
             font-size: 0.8rem;
             font-style: italic;
-            color: rgba(243, 234, 216, 0.5);
+            color: rgba(18, 8, 0, 0.55);
         }
 
         @media (min-width: 900px) {
@@ -1423,6 +1457,234 @@
 
             .book-arrow,
             .book-dot {
+                transition: none;
+            }
+        }
+
+        /* ===== Contact ===== */
+        .cf-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1.25rem 0;
+            border-top: 1px solid rgba(243, 234, 216, 0.12);
+        }
+
+        .cf-item:last-child {
+            border-bottom: 1px solid rgba(243, 234, 216, 0.12);
+        }
+
+        .cf-icon {
+            flex: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 3rem;
+            height: 3rem;
+            border: 1px solid rgba(251, 146, 60, 0.4);
+            border-radius: 9999px;
+            background: rgba(251, 146, 60, 0.1);
+            color: #fb923c;
+            font-size: 1.05rem;
+        }
+
+        .cf-item h3 {
+            color: #f3ead8;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .cf-item p,
+        .cf-item a {
+            color: rgba(203, 213, 225, 0.8);
+            font-size: 0.9rem;
+            transition: color .2s ease;
+        }
+
+        .cf-item a:hover {
+            color: #fb923c;
+        }
+
+        .cf-copy {
+            margin-left: 0.6rem;
+            padding: 0.15rem 0.7rem;
+            border: 1px solid rgba(251, 146, 60, 0.45);
+            border-radius: 9999px;
+            color: #fb923c;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color .2s ease, color .2s ease;
+        }
+
+        .cf-copy:hover {
+            background: #fb923c;
+            color: #120800;
+        }
+
+        /* The message form: a cream card on the dark section, so its text is dark */
+        .cf-form {
+            padding: 1.25rem;
+            border: 1px solid rgba(18, 8, 0, 0.1);
+            border-radius: 1rem;
+            background: #f3ead8;
+            color: #120800;
+            box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
+        }
+
+        @media (min-width: 768px) {
+            .cf-form {
+                padding: 1.75rem;
+            }
+        }
+
+        .cf-label {
+            display: block;
+            margin-bottom: 0.45rem;
+            color: #120800;
+            font-size: 0.8125rem;
+            font-weight: 600;
+        }
+
+        .cf-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid rgba(18, 8, 0, 0.18);
+            border-radius: 0.75rem;
+            background: rgba(255, 255, 255, 0.6);
+            color: #120800;
+            font-size: 0.9375rem;
+            transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+        }
+
+        .cf-input::placeholder {
+            color: rgba(18, 8, 0, 0.4);
+        }
+
+        .cf-input:focus {
+            outline: none;
+            border-color: #fb923c;
+            background: #fffaf0;
+            box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.28);
+        }
+
+        textarea.cf-input {
+            min-height: 9rem;
+            resize: vertical;
+        }
+
+        .cf-form .proj-btn:focus-visible {
+            outline-color: #120800;
+        }
+
+        .cf-status {
+            min-height: 1.25rem;
+            font-size: 0.875rem;
+            color: rgba(18, 8, 0, 0.7);
+        }
+
+        .cf-status[data-state="ok"] {
+            color: #15803d;
+        }
+
+        .cf-status[data-state="err"] {
+            color: #b91c1c;
+        }
+
+        @media (min-width: 1920px) {
+            .cf-form {
+                padding: 2.25rem;
+            }
+
+            .cf-item {
+                gap: 1.25rem;
+                padding: 1.6rem 0;
+            }
+
+            .cf-icon {
+                width: 3.6rem;
+                height: 3.6rem;
+                font-size: 1.25rem;
+            }
+
+            .cf-item h3 {
+                font-size: 1.1rem;
+            }
+
+            .cf-item p,
+            .cf-item a {
+                font-size: 1.05rem;
+            }
+
+            .cf-label {
+                font-size: 0.95rem;
+            }
+
+            .cf-input {
+                font-size: 1.05rem;
+                padding: 0.95rem 1.2rem;
+            }
+
+            .cf-status {
+                font-size: 1rem;
+            }
+        }
+
+        @media (min-width: 2560px) {
+            .cf-form {
+                padding: 2.8rem;
+                border-radius: 1.4rem;
+            }
+
+            .cf-item {
+                gap: 1.6rem;
+                padding: 2.2rem 0;
+            }
+
+            .cf-icon {
+                width: 5rem;
+                height: 5rem;
+                font-size: 1.7rem;
+            }
+
+            .cf-item h3 {
+                font-size: 1.5rem;
+            }
+
+            .cf-item p,
+            .cf-item a {
+                font-size: 1.4rem;
+            }
+
+            .cf-copy {
+                font-size: 1rem;
+            }
+
+            .cf-label {
+                font-size: 1.25rem;
+                margin-bottom: 0.7rem;
+            }
+
+            .cf-input {
+                font-size: 1.4rem;
+                padding: 1.2rem 1.6rem;
+                border-radius: 1rem;
+            }
+
+            textarea.cf-input {
+                min-height: 14rem;
+            }
+
+            .cf-status {
+                font-size: 1.3rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .cf-copy,
+            .cf-input,
+            .cf-item a {
                 transition: none;
             }
         }
@@ -1565,7 +1827,7 @@
     </header>
 
     <!-- Navbar 2: floating glass pill. 768px and up, after scrolling.
-         A neutral dark tint (bg-black/55) keeps the light links readable over the cream About section. -->
+         A neutral dark tint (bg-black/55) keeps the light links readable over the cream sections. -->
     <header id="pill" inert
         class="pointer-events-none fixed inset-x-0 top-3 z-40 hidden -translate-y-6 justify-center px-3 opacity-0 transition-all duration-300 md:flex md:group-data-[scrolled=true]/page:pointer-events-auto md:group-data-[scrolled=true]/page:translate-y-0 md:group-data-[scrolled=true]/page:opacity-100 lg:top-4">
         <nav aria-label="Main sections"
@@ -1582,7 +1844,7 @@
     </header>
 
     <main>
-        <!-- Hero: full-width section (holds the dots), with the .wrap container inside -->
+        <!-- Hero (dark): full-width section (holds the dots), with the .wrap container inside -->
         <section id="top" class="relative isolate">
             <canvas data-stars aria-hidden="true"
                 class="pointer-events-none absolute inset-0 -z-10 h-full w-full"></canvas>
@@ -1674,7 +1936,7 @@
             </div>
         </section>
 
-        <!-- About: cream background with a full-width grid of boxes, photo on the left, statement on the right -->
+        <!-- About (cream): full-width grid of boxes, photo on the left, statement on the right -->
         <section id="about" class="relative isolate bg-cream text-ink-900">
 
             <!-- Grid boxes: vertical + horizontal lines across the whole section width -->
@@ -1696,8 +1958,8 @@
                     <!-- Statement and story -->
                     <div>
                         <h2
-                            class="reveal [--d:150ms] font-display text-[2rem] leading-[1.12] xs:text-4xl lg:text-5xl 3xl:text-6xl 4xl:text-8xl text-[#49220c]">
-                            I'm Tayaib. <span class="text-[#49220c]/40">I start with what users need and check it
+                            class="reveal [--d:150ms] font-display text-[2rem] leading-[1.12] xs:text-4xl lg:text-5xl 3xl:text-6xl 4xl:text-8xl text-ink-800">
+                            I'm Tayaib. <span class="text-ink-800/60">I start with what users need and check it
                                 against what the data says.</span></h2>
 
                         <p
@@ -1714,17 +1976,17 @@
             </div>
         </section>
 
-        <!-- Education: same dark background and grid boxes as Experience.
-             A zigzag timeline: newest first. To add one later, copy an <li> block and
-             switch between "edu-item" and "edu-item edu-item--right" so the cards keep alternating. -->
+        <!-- Education (dark): zigzag timeline with solid cream cards, newest first. All cards are the same size.
+             To add one later, copy an <li>, set style="--r:N" to the next number, and alternate
+             between "edu-item" (left) and "edu-item edu-item--right" (right). -->
         <section id="education" class="relative isolate bg-ink-900 text-slate-200">
 
-            <!-- Grid boxes: identical to Experience -->
+            <!-- Grid boxes (cream lines on dark) -->
             <div aria-hidden="true"
                 class="pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(to_right,rgba(243,234,216,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(243,234,216,0.08)_1px,transparent_1px)] [background-position:center_top] [background-size:56px_56px] md:[background-size:80px_80px] 3xl:[background-size:96px_96px] 4xl:[background-size:164px_164px]">
             </div>
 
-            <div class="wrap pt-24 pb-16 md:pt-28 md:pb-20">
+            <div class="wrap flex min-h-svh flex-col justify-center pt-24 pb-16 md:pt-28 md:pb-20">
                 <h2
                     class="reveal text-center font-display text-[2rem] leading-[1.12] text-cream xs:text-4xl lg:text-5xl 3xl:text-6xl 4xl:text-8xl">
                     My <span class="text-accent">Education</span></h2>
@@ -1732,7 +1994,7 @@
                 <ol class="edu-timeline">
 
                     <!-- University -->
-                    <li class="edu-item edu-item--right reveal [--d:100ms]">
+                    <li class="edu-item edu-item--right reveal [--d:100ms]" style="--r:1">
                         <span class="edu-node" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round">
@@ -1742,15 +2004,22 @@
                             </svg>
                         </span>
                         <article class="edu-card">
+                            <div class="edu-top">
+                                <span class="edu-date">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="3" y="5" width="18" height="16" rx="2" />
+                                        <path d="M8 3v4M16 3v4M3 10h18" />
+                                    </svg>
+                                    Jan 2023 &ndash; Present
+                                </span>
+                                <p class="edu-grade">
+                                    <span class="edu-grade-label">CGPA</span>
+                                    <span class="edu-grade-num font-display">3.67</span>
+                                    <span class="edu-grade-of">/ 4.00</span>
+                                </p>
+                            </div>
                             <h3 class="edu-title font-display">B.Sc. in Computer Science and Engineering</h3>
-                            <span class="edu-date">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <rect x="3" y="5" width="18" height="16" rx="2" />
-                                    <path d="M8 3v4M16 3v4M3 10h18" />
-                                </svg>
-                                Jan 2023 &ndash; Present
-                            </span>
                             <p class="edu-school">
                                 <b>University of Asia Pacific</b>
                                 <span class="edu-place">
@@ -1762,16 +2031,11 @@
                                     Dhaka, Bangladesh
                                 </span>
                             </p>
-                            <p class="edu-grade">
-                                <span class="edu-grade-label">CGPA</span>
-                                <span class="edu-grade-num font-display">3.67</span>
-                                <span class="edu-grade-of">/ 4.00</span>
-                            </p>
                         </article>
                     </li>
 
                     <!-- HSC -->
-                    <li class="edu-item reveal [--d:150ms]">
+                    <li class="edu-item reveal [--d:150ms]" style="--r:2">
                         <span class="edu-node" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round">
@@ -1781,15 +2045,22 @@
                             </svg>
                         </span>
                         <article class="edu-card">
+                            <div class="edu-top">
+                                <span class="edu-date">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="3" y="5" width="18" height="16" rx="2" />
+                                        <path d="M8 3v4M16 3v4M3 10h18" />
+                                    </svg>
+                                    2021
+                                </span>
+                                <p class="edu-grade">
+                                    <span class="edu-grade-label">GPA</span>
+                                    <span class="edu-grade-num font-display">5.00</span>
+                                    <span class="edu-grade-of">/ 5.00</span>
+                                </p>
+                            </div>
                             <h3 class="edu-title font-display">Higher Secondary Certificate (HSC)</h3>
-                            <span class="edu-date">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <rect x="3" y="5" width="18" height="16" rx="2" />
-                                    <path d="M8 3v4M16 3v4M3 10h18" />
-                                </svg>
-                                2021
-                            </span>
                             <p class="edu-school">
                                 <b>Engineering University School &amp; College</b>
                                 <span class="edu-place">
@@ -1802,16 +2073,11 @@
                                 </span>
                             </p>
                             <p class="edu-group">Science group</p>
-                            <p class="edu-grade">
-                                <span class="edu-grade-label">GPA</span>
-                                <span class="edu-grade-num font-display">5.00</span>
-                                <span class="edu-grade-of">/ 5.00</span>
-                            </p>
                         </article>
                     </li>
 
                     <!-- SSC -->
-                    <li class="edu-item edu-item--right reveal [--d:200ms]">
+                    <li class="edu-item edu-item--right reveal [--d:200ms]" style="--r:3">
                         <span class="edu-node" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round">
@@ -1821,15 +2087,22 @@
                             </svg>
                         </span>
                         <article class="edu-card">
+                            <div class="edu-top">
+                                <span class="edu-date">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="3" y="5" width="18" height="16" rx="2" />
+                                        <path d="M8 3v4M16 3v4M3 10h18" />
+                                    </svg>
+                                    2019
+                                </span>
+                                <p class="edu-grade">
+                                    <span class="edu-grade-label">GPA</span>
+                                    <span class="edu-grade-num font-display">5.00</span>
+                                    <span class="edu-grade-of">/ 5.00</span>
+                                </p>
+                            </div>
                             <h3 class="edu-title font-display">Secondary School Certificate (SSC)</h3>
-                            <span class="edu-date">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <rect x="3" y="5" width="18" height="16" rx="2" />
-                                    <path d="M8 3v4M16 3v4M3 10h18" />
-                                </svg>
-                                2019
-                            </span>
                             <p class="edu-school">
                                 <b>Narinda Government High School</b>
                                 <span class="edu-place">
@@ -1842,28 +2115,23 @@
                                 </span>
                             </p>
                             <p class="edu-group">Science group</p>
-                            <p class="edu-grade">
-                                <span class="edu-grade-label">GPA</span>
-                                <span class="edu-grade-num font-display">5.00</span>
-                                <span class="edu-grade-of">/ 5.00</span>
-                            </p>
                         </article>
                     </li>
                 </ol>
             </div>
         </section>
 
-        <!-- Experience: same dark background as the hero, with the same grid boxes as About -->
-        <section id="experience" class="relative isolate bg-ink-900 text-slate-200">
+        <!-- Experience (cream): dark card on a cream section -->
+        <section id="experience" class="relative isolate bg-cream text-ink-900">
 
-            <!-- Grid boxes: same size as About, with cream lines instead of dark ones -->
+            <!-- Grid boxes: dark lines on cream -->
             <div aria-hidden="true"
-                class="pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(to_right,rgba(243,234,216,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(243,234,216,0.08)_1px,transparent_1px)] [background-position:center_top] [background-size:56px_56px] md:[background-size:80px_80px] 3xl:[background-size:96px_96px] 4xl:[background-size:164px_164px]">
+                class="pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(to_right,rgba(18,8,0,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(18,8,0,0.05)_1px,transparent_1px)] [background-position:center_top] [background-size:56px_56px] md:[background-size:80px_80px] 3xl:[background-size:96px_96px] 4xl:[background-size:164px_164px]">
             </div>
 
             <div class="wrap pt-24 pb-16 md:pt-28 md:pb-20">
                 <h2
-                    class="reveal text-center font-display text-[2rem] leading-[1.12] text-cream xs:text-4xl lg:text-5xl 3xl:text-6xl 4xl:text-8xl">
+                    class="reveal text-center font-display text-[2rem] leading-[1.12] text-ink-900 xs:text-4xl lg:text-5xl 3xl:text-6xl 4xl:text-8xl">
                     Work <span class="text-accent">Experience</span></h2>
 
                 <!-- Timeline: the vertical line is the ::before of the list -->
@@ -1873,7 +2141,7 @@
                     <!-- Job 1 -->
                     <li class="reveal relative pl-14 [--d:100ms]">
                         <span aria-hidden="true"
-                            class="absolute left-0 top-5 flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-ink-900 shadow-[0_0_0_4px_#120800]">
+                            class="absolute left-0 top-5 flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-ink-900 shadow-[0_0_0_4px_#f3ead8]">
                             <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round">
                                 <rect x="3" y="7" width="18" height="13" rx="2" />
@@ -1882,25 +2150,25 @@
                         </span>
 
                         <article
-                            class="rounded-2xl border border-white/10 bg-cream p-5 shadow-[0_10px_30px_-18px_rgba(0,0,0,0.8)] md:p-6 3xl:p-8">
+                            class="rounded-2xl border border-white/10 bg-ink-900 p-5 text-slate-200 shadow-[0_18px_36px_-20px_rgba(18,8,0,0.7)] md:p-6 3xl:p-8">
                             <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                                 <div class="flex items-center gap-4">
                                     <div>
                                         <h3
-                                            class="pb-3 font-display text-xl leading-tight text-[#593F33] xs:text-2xl 3xl:text-3xl 4xl:text-4xl">
+                                            class="pb-3 font-display text-xl leading-tight text-cream xs:text-2xl 3xl:text-3xl 4xl:text-4xl">
                                             UI/UX Design Intern</h3>
                                         <p class="mt-1 text-sm 3xl:text-base 4xl:text-xl">
                                             <span class="font-semibold text-accent">Eutropia IT</span>
                                             <span class="text-slate-500">&bull;</span>
-                                            <span class="text-slate-900">Internship</span>
+                                            <span class="text-slate-300">Internship</span>
                                         </p>
                                     </div>
                                 </div>
 
                                 <div class="flex flex-col items-start gap-2 md:items-end">
                                     <span
-                                        class="inline-flex items-center gap-1.5 rounded-md bg-accent px-2.5 py-1 text-xs font-semibold text-cream 3xl:text-sm">
-                                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-cream" fill="none"
+                                        class="inline-flex items-center gap-1.5 rounded-md bg-accent px-2.5 py-1 text-xs font-semibold text-ink-900 3xl:text-sm">
+                                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-ink-900" fill="none"
                                             stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                             stroke-linejoin="round" aria-hidden="true">
                                             <rect x="3" y="5" width="18" height="16" rx="2" />
@@ -1908,7 +2176,7 @@
                                         </svg>
                                         Aug 2026 &ndash; Dec 2026
                                     </span>
-                                    <span class="inline-flex items-center gap-1.5 text-xs text-slate-800 3xl:text-sm">
+                                    <span class="inline-flex items-center gap-1.5 text-xs text-slate-300 3xl:text-sm">
                                         <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-accent" fill="none"
                                             stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                             stroke-linejoin="round" aria-hidden="true">
@@ -1920,23 +2188,23 @@
                                 </div>
                             </div>
 
-                            <p class="mt-4 text-sm leading-relaxed text-ink-900/80 3xl:text-base 4xl:text-xl">
+                            <p class="mt-4 text-sm leading-relaxed text-slate-300 3xl:text-base 4xl:text-xl">
                                 Designed user-friendly interfaces for ParkWise, mapped end-to-end workflows, conducted
                                 e-commerce UX research, and delivered product milestones on schedule.
                             </p>
 
                             <ul class="mt-5 flex flex-wrap gap-2">
                                 <li
-                                    class="rounded-full border bg-accent px-3 py-1 text-xs font-semibold text-[#1F1109] 3xl:text-sm">
+                                    class="rounded-full border border-accent bg-accent px-3 py-1 text-xs font-semibold text-[#1F1109] 3xl:text-sm">
                                     Figma</li>
                                 <li
-                                    class="rounded-full border bg-accent px-3 py-1 text-xs font-semibold text-[#1F1109] 3xl:text-sm">
+                                    class="rounded-full border border-accent bg-accent px-3 py-1 text-xs font-semibold text-[#1F1109] 3xl:text-sm">
                                     Wireframing</li>
                                 <li
-                                    class="rounded-full border bg-accent px-3 py-1 text-xs font-semibold text-[#1F1109] 3xl:text-sm">
+                                    class="rounded-full border border-accent bg-accent px-3 py-1 text-xs font-semibold text-[#1F1109] 3xl:text-sm">
                                     Prototyping</li>
                                 <li
-                                    class="rounded-full border bg-accent px-3 py-1 text-xs font-semibold text-[#1F1109] 3xl:text-sm">
+                                    class="rounded-full border border-accent bg-accent px-3 py-1 text-xs font-semibold text-[#1F1109] 3xl:text-sm">
                                     User Research</li>
                             </ul>
                         </article>
@@ -1945,12 +2213,11 @@
             </div>
         </section>
 
-        <!-- Skills: same dark background and grid boxes as Experience.
+        <!-- Skills (dark): same dark background and grid boxes as Education.
              Each card's --c is the technology's brand colour. data-cat lists the tabs a card appears in:
              core = Highlights, lang = Languages & AI, web = Web & Database, tools = Design & Tools. -->
         <section id="skills" class="relative isolate bg-ink-900 text-slate-200">
 
-            <!-- Grid boxes: identical to Experience -->
             <div aria-hidden="true"
                 class="pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(to_right,rgba(243,234,216,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(243,234,216,0.08)_1px,transparent_1px)] [background-position:center_top] [background-size:56px_56px] md:[background-size:80px_80px] 3xl:[background-size:96px_96px] 4xl:[background-size:164px_164px]">
             </div>
@@ -2034,23 +2301,23 @@
             </div>
         </section>
 
-        <!-- Projects: cream background. One pinned stage: the heading stays, the projects swap beneath it.
+        <!-- Projects (dark): one pinned stage: the heading stays, the projects swap beneath it.
              To add a project later, copy one <article class="proj-panel"> block and raise --n by 1. -->
-        <section id="projects" class="proj-track relative bg-cream text-ink-900" style="--n:2">
-            <div class="proj-stage relative isolate bg-cream">
+        <section id="projects" class="proj-track relative bg-ink-900 text-slate-200" style="--n:2">
+            <div class="proj-stage relative isolate bg-ink-900">
 
-                <!-- Grid boxes (dark lines on cream, same as About) -->
+                <!-- Grid boxes (cream lines on dark) -->
                 <div aria-hidden="true"
-                    class="pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(to_right,rgba(18,8,0,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(18,8,0,0.05)_1px,transparent_1px)] [background-position:center_top] [background-size:56px_56px] md:[background-size:80px_80px] 3xl:[background-size:96px_96px] 4xl:[background-size:164px_164px]">
+                    class="pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(to_right,rgba(243,234,216,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(243,234,216,0.08)_1px,transparent_1px)] [background-position:center_top] [background-size:56px_56px] md:[background-size:80px_80px] 3xl:[background-size:96px_96px] 4xl:[background-size:164px_164px]">
                 </div>
 
                 <!-- Heading: stays on screen for every project (extra top space keeps it clear of the navbar) -->
                 <header class="proj-head wrap pt-24 pb-10 text-center lg:pt-28 lg:pb-3 3xl:pt-32 4xl:pt-40">
                     <h2
-                        class="reveal font-display text-[2rem] leading-[1.12] text-ink-900 xs:text-4xl lg:text-5xl 3xl:text-6xl 4xl:text-8xl">
+                        class="reveal font-display text-[2rem] leading-[1.12] text-cream xs:text-4xl lg:text-5xl 3xl:text-6xl 4xl:text-8xl">
                         My <span class="text-accent">Projects</span></h2>
                     <p
-                        class="reveal [--d:100ms] mx-auto mt-4 max-w-xl text-sm text-ink-900/60 md:text-base 3xl:max-w-2xl 3xl:text-lg 4xl:max-w-4xl 4xl:text-2xl">
+                        class="reveal [--d:100ms] mx-auto mt-4 max-w-xl text-sm text-slate-400 md:text-base 3xl:max-w-2xl 3xl:text-lg 4xl:max-w-4xl 4xl:text-2xl">
                         Web applications I designed and built, from landing pages to full-stack systems.
                     </p>
                 </header>
@@ -2067,19 +2334,19 @@
                             class="wrap grid w-full gap-8 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-stretch lg:gap-12 lg:py-0 3xl:gap-20">
 
                             <div class="flex flex-col gap-6 lg:justify-center lg:gap-8">
-                                <p class="reveal font-mono text-sm text-ink-900/60 3xl:text-base 4xl:text-2xl">01 /
+                                <p class="reveal font-mono text-sm text-slate-400 3xl:text-base 4xl:text-2xl">01 /
                                     Project
                                 </p>
 
                                 <div>
                                     <h3
-                                        class="reveal [--d:100ms] font-display text-5xl leading-[1.02] text-ink-900 xs:text-6xl lg:text-6xl xl:text-7xl 3xl:text-8xl 4xl:text-9xl">
+                                        class="reveal [--d:100ms] font-display text-5xl leading-[1.02] text-cream xs:text-6xl lg:text-6xl xl:text-7xl 3xl:text-8xl 4xl:text-9xl">
                                         Payoo</h3>
                                     <p
-                                        class="reveal [--d:200ms] mt-4 text-lg text-ink-900/80 xs:text-xl 3xl:mt-6 3xl:text-2xl 4xl:text-4xl">
+                                        class="reveal [--d:200ms] mt-4 text-lg text-slate-300 xs:text-xl 3xl:mt-6 3xl:text-2xl 4xl:text-4xl">
                                         Mobile financial services web app</p>
                                     <p
-                                        class="reveal [--d:250ms] mt-4 max-w-md text-sm leading-relaxed text-ink-900/70 3xl:max-w-xl 3xl:text-base 4xl:max-w-3xl 4xl:text-2xl">
+                                        class="reveal [--d:250ms] mt-4 max-w-md text-sm leading-relaxed text-slate-400 3xl:max-w-xl 3xl:text-base 4xl:max-w-3xl 4xl:text-2xl">
                                         A mobile banking web app with 7+ features, including Add Money, Cash Out, and
                                         Fund Transfer, plus live transaction tracking and input validation.</p>
 
@@ -2101,7 +2368,7 @@
                                     <!-- Buttons: GitHub repo, then Live site beside it -->
                                     <div
                                         class="reveal mt-6 flex flex-wrap items-center gap-3 [--d:350ms] 3xl:mt-8 3xl:gap-4">
-                                        <a data-repo-link class="proj-btn proj-btn--dark">
+                                        <a data-repo-link class="proj-btn proj-btn--outline">
                                             <i class="fa-brands fa-github" aria-hidden="true"></i>
                                             GitHub
                                         </a>
@@ -2118,11 +2385,11 @@
 
                             <!-- Mockup: hover shows the View bubble in the centre, which opens the same link as Live site -->
                             <a data-live-link aria-label="Open the Payoo live preview"
-                                class="proj-view reveal group relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-ink-900/10 bg-ink-900/5 shadow-[0_30px_60px_-30px_rgba(18,8,0,0.45)] [--d:150ms] lg:max-h-[calc(100svh-19rem)] lg:self-center 4xl:max-h-[calc(100svh-24rem)]">
+                                class="proj-view reveal group relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/10 bg-ink-800 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)] [--d:150ms] lg:max-h-[calc(100svh-19rem)] lg:self-center 4xl:max-h-[calc(100svh-24rem)]">
                                 <div
-                                    class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_30%_20%,rgba(251,146,60,0.25),transparent_60%)] text-center">
-                                    <span class="font-display text-3xl text-ink-900/70 3xl:text-5xl">Payoo</span>
-                                    <span class="font-mono text-xs text-ink-900/40">Add assets/payoo.webp</span>
+                                    class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_30%_20%,rgba(251,146,60,0.2),transparent_60%)] text-center">
+                                    <span class="font-display text-3xl text-cream/70 3xl:text-5xl">Payoo</span>
+                                    <span class="font-mono text-xs text-slate-500">Add assets/payoo.webp</span>
                                 </div>
                                 <img src="assets/payoo.webp"
                                     alt="Screenshot of the Payoo mobile financial services web app" width="1600"
@@ -2140,19 +2407,19 @@
                             class="wrap grid w-full gap-8 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-stretch lg:gap-12 lg:py-0 3xl:gap-20">
 
                             <div class="flex flex-col gap-6 lg:justify-center lg:gap-8">
-                                <p class="reveal font-mono text-sm text-ink-900/60 3xl:text-base 4xl:text-2xl">02 /
+                                <p class="reveal font-mono text-sm text-slate-400 3xl:text-base 4xl:text-2xl">02 /
                                     Project
                                 </p>
 
                                 <div>
                                     <h3
-                                        class="reveal [--d:100ms] font-display text-5xl leading-[1.02] text-ink-900 xs:text-6xl lg:text-6xl xl:text-7xl 3xl:text-8xl 4xl:text-9xl">
+                                        class="reveal [--d:100ms] font-display text-5xl leading-[1.02] text-cream xs:text-6xl lg:text-6xl xl:text-7xl 3xl:text-8xl 4xl:text-9xl">
                                         Pawfect Care</h3>
                                     <p
-                                        class="reveal [--d:200ms] mt-4 text-lg text-ink-900/80 xs:text-xl 3xl:mt-6 3xl:text-2xl 4xl:text-4xl">
+                                        class="reveal [--d:200ms] mt-4 text-lg text-slate-300 xs:text-xl 3xl:mt-6 3xl:text-2xl 4xl:text-4xl">
                                         Pet daycare service system</p>
                                     <p
-                                        class="reveal [--d:250ms] mt-4 max-w-md text-sm leading-relaxed text-ink-900/70 3xl:max-w-xl 3xl:text-base 4xl:max-w-3xl 4xl:text-2xl">
+                                        class="reveal [--d:250ms] mt-4 max-w-md text-sm leading-relaxed text-slate-400 3xl:max-w-xl 3xl:text-base 4xl:max-w-3xl 4xl:text-2xl">
                                         A full-stack daycare system with secure login, role-based access, 4 booking
                                         categories, and full create, read, update, and delete for reservations.</p>
 
@@ -2169,7 +2436,7 @@
 
                                     <div
                                         class="reveal mt-6 flex flex-wrap items-center gap-3 [--d:350ms] 3xl:mt-8 3xl:gap-4">
-                                        <a data-repo-link class="proj-btn proj-btn--dark">
+                                        <a data-repo-link class="proj-btn proj-btn--outline">
                                             <i class="fa-brands fa-github" aria-hidden="true"></i>
                                             GitHub
                                         </a>
@@ -2185,11 +2452,11 @@
                             </div>
 
                             <a data-live-link aria-label="Open the Pawfect Care live preview"
-                                class="proj-view reveal group relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-ink-900/10 bg-ink-900/5 shadow-[0_30px_60px_-30px_rgba(18,8,0,0.45)] [--d:150ms] lg:max-h-[calc(100svh-19rem)] lg:self-center 4xl:max-h-[calc(100svh-24rem)]">
+                                class="proj-view reveal group relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/10 bg-ink-800 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)] [--d:150ms] lg:max-h-[calc(100svh-19rem)] lg:self-center 4xl:max-h-[calc(100svh-24rem)]">
                                 <div
-                                    class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_30%_20%,rgba(251,146,60,0.25),transparent_60%)] text-center">
-                                    <span class="font-display text-3xl text-ink-900/70 3xl:text-5xl">Pawfect Care</span>
-                                    <span class="font-mono text-xs text-ink-900/40">Add assets/pawfect.webp</span>
+                                    class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_30%_20%,rgba(251,146,60,0.2),transparent_60%)] text-center">
+                                    <span class="font-display text-3xl text-cream/70 3xl:text-5xl">Pawfect Care</span>
+                                    <span class="font-mono text-xs text-slate-500">Add assets/pawfect.webp</span>
                                 </div>
                                 <img src="assets/pawfect.webp" alt="Screenshot of the Pawfect Care pet daycare system"
                                     width="1600" height="1000" loading="lazy" decoding="async"
@@ -2203,21 +2470,21 @@
             </div>
         </section>
 
-        <!-- Achievements: a full-screen section with a wide open book (teal hardcover, stacked page edges) -->
+        <!-- Achievements (cream): a full-screen section with a wide open book (ink #120800 hardcover, stacked page edges) -->
         <section id="achievements"
-            class="relative isolate flex min-h-svh flex-col justify-center bg-ink-900 text-slate-200">
+            class="relative isolate flex min-h-svh flex-col justify-center bg-cream text-ink-900">
 
             <div aria-hidden="true"
-                class="pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(to_right,rgba(243,234,216,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(243,234,216,0.08)_1px,transparent_1px)] [background-position:center_top] [background-size:56px_56px] md:[background-size:80px_80px] 3xl:[background-size:96px_96px] 4xl:[background-size:164px_164px]">
+                class="pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(to_right,rgba(18,8,0,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(18,8,0,0.05)_1px,transparent_1px)] [background-position:center_top] [background-size:56px_56px] md:[background-size:80px_80px] 3xl:[background-size:96px_96px] 4xl:[background-size:164px_164px]">
             </div>
 
             <div class="w-full pt-24 pb-14 md:pt-28">
                 <div class="wrap">
                     <h2
-                        class="reveal text-center font-display text-[2rem] leading-[1.12] text-cream xs:text-4xl lg:text-5xl 3xl:text-6xl 4xl:text-8xl">
+                        class="reveal text-center font-display text-[2rem] leading-[1.12] text-ink-900 xs:text-4xl lg:text-5xl 3xl:text-6xl 4xl:text-8xl">
                         Academic <span class="text-accent">Achievements</span></h2>
                     <p
-                        class="reveal [--d:100ms] mx-auto mt-4 max-w-xl text-center text-sm text-slate-400 md:text-base 3xl:max-w-2xl 3xl:text-lg 4xl:max-w-4xl 4xl:text-2xl">
+                        class="reveal [--d:100ms] mx-auto mt-4 max-w-xl text-center text-sm text-ink-900/60 md:text-base 3xl:max-w-2xl 3xl:text-lg 4xl:max-w-4xl 4xl:text-2xl">
                         Awards earned for academic performance at the University of Asia Pacific.
                     </p>
                 </div>
@@ -2237,8 +2504,7 @@
                                             <div class="plate__fallback"><i class="fa-solid fa-image"
                                                     aria-hidden="true"></i>Photo coming soon</div>
                                             <div class="plate__blur" id="bkBlur" aria-hidden="true"></div>
-                                            <img id="bkImg" alt="" decoding="async"
-                                                onerror="this.style.display='none'">
+                                            <img id="bkImg" alt="" decoding="async" onerror="this.style.display='none'">
                                         </div>
                                     </figure>
                                     <span class="page__no" id="bkNoL">&ndash; 1 &ndash;</span>
@@ -2309,6 +2575,113 @@
                     <div class="book-dots" id="bkDots" role="tablist" aria-label="Choose an award"></div>
                     <p class="book-hint">Turn the pages with the arrows or arrow keys</p>
                 </div>
+            </div>
+        </section>
+
+        <!-- Contact (dark, solid background with no grid): details on the left, cream message form on the right.
+             The form needs no server: it opens Gmail with your message ready to send.
+             To get messages straight to your inbox instead, paste a Formspree (or similar) URL into data-endpoint. -->
+        <section id="contact" class="relative isolate bg-ink-900 text-slate-200">
+
+            <div class="wrap flex min-h-svh flex-col justify-center pt-24 pb-8 md:pt-28">
+
+                <div class="text-center">
+                    <p
+                        class="reveal inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.25em] text-accent 3xl:text-base 4xl:text-2xl">
+                        <span class="h-2 w-2 rounded-full bg-accent"></span>Contact
+                    </p>
+                    <h2
+                        class="reveal [--d:100ms] mx-auto mt-4 max-w-4xl font-display text-[2rem] leading-[1.12] text-cream xs:text-4xl lg:text-5xl 3xl:max-w-6xl 3xl:text-6xl 4xl:max-w-[90rem] 4xl:text-8xl">
+                        Let's talk about <span class="text-accent">product and data opportunities.</span></h2>
+                    <p
+                        class="reveal [--d:200ms] mx-auto mt-4 max-w-2xl text-sm text-slate-400 md:text-base 3xl:max-w-3xl 3xl:text-lg 4xl:max-w-5xl 4xl:text-2xl">
+                        For internships, junior product or analyst roles, or a collaboration, reach out by email,
+                        LinkedIn, or GitHub.</p>
+                </div>
+
+                <div class="mt-10 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 3xl:mt-14 3xl:gap-20">
+
+                    <!-- Details -->
+                    <ul class="reveal [--d:250ms]">
+                        <li class="cf-item">
+                            <span class="cf-icon" aria-hidden="true"><i class="fa-regular fa-envelope"></i></span>
+                            <div>
+                                <h3>Email</h3>
+                                <p>
+                                    <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=tayaibrafsun28@gmail.com&amp;su=Hello%20Tayaib"
+                                        target="_blank" rel="noopener">tayaibrafsun28@gmail.com</a>
+                                    <button type="button" class="cf-copy"
+                                        data-copy="tayaibrafsun28@gmail.com"><span>Copy</span></button>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="cf-item">
+                            <span class="cf-icon" aria-hidden="true"><i class="fa-solid fa-link"></i></span>
+                            <div>
+                                <h3>Profiles</h3>
+                                <p>
+                                    <a href="https://www.linkedin.com/in/tayaibrafsun28/" target="_blank"
+                                        rel="noopener">LinkedIn</a>
+                                    <span class="px-1 text-slate-600">&bull;</span>
+                                    <a href="https://github.com/tayaibrafsun28" target="_blank"
+                                        rel="noopener">GitHub</a>
+                                </p>
+                            </div>
+                        </li>
+                        <li class="cf-item">
+                            <span class="cf-icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span>
+                            <div>
+                                <h3>Location</h3>
+                                <p>Dhaka, Bangladesh</p>
+                            </div>
+                        </li>
+                    </ul>
+
+                    <!-- Form (cream card) -->
+                    <form id="contactForm" data-to="tayaibrafsun28@gmail.com" data-endpoint=""
+                        class="cf-form reveal [--d:350ms]">
+                        <div class="grid gap-4 sm:grid-cols-2 3xl:gap-6">
+                            <div>
+                                <label class="cf-label" for="cfName">Name</label>
+                                <input class="cf-input" id="cfName" name="name" type="text" autocomplete="name"
+                                    placeholder="Your name" required>
+                            </div>
+                            <div>
+                                <label class="cf-label" for="cfEmail">Email</label>
+                                <input class="cf-input" id="cfEmail" name="email" type="email" autocomplete="email"
+                                    placeholder="you@example.com" required>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 3xl:mt-6">
+                            <label class="cf-label" for="cfSubject">Subject</label>
+                            <input class="cf-input" id="cfSubject" name="subject" type="text"
+                                placeholder="What is this about?">
+                        </div>
+
+                        <div class="mt-4 3xl:mt-6">
+                            <label class="cf-label" for="cfMessage">Message</label>
+                            <textarea class="cf-input" id="cfMessage" name="message" placeholder="Write your message"
+                                required></textarea>
+                        </div>
+
+                        <!-- Honeypot: hidden from people, catches simple bots -->
+                        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true"
+                            class="hidden">
+
+                        <div class="mt-5 flex flex-wrap items-center gap-4 3xl:mt-8">
+                            <button type="submit" id="cfSend" class="proj-btn proj-btn--ink">
+                                Send message
+                                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                            </button>
+                            <p id="cfStatus" class="cf-status" role="status" aria-live="polite"></p>
+                        </div>
+                    </form>
+                </div>
+                
+
+                <p class="mt-12 text-center text-xs text-slate-500 3xl:mt-16 3xl:text-base 4xl:text-xl">&copy; 2026
+                    Tayaib Rafsun. All rights reserved.</p>
             </div>
         </section>
 
@@ -2951,6 +3324,93 @@
             fillSide('left', 0);
             fillSide('right', 0);
             setDots(0);
+        })();
+    </script>
+
+    <script>
+        /* Contact form + copy-email button */
+        (function () {
+            /* Copy the email address */
+            document.querySelectorAll('[data-copy]').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var text = b.dataset.copy;
+                    var label = b.querySelector('span');
+                    var old = label.textContent;
+
+                    function done() {
+                        label.textContent = 'Copied';
+                        setTimeout(function () { label.textContent = old; }, 1800);
+                    }
+                    function fallback() {
+                        var t = document.createElement('textarea');
+                        t.value = text;
+                        t.style.position = 'fixed';
+                        t.style.opacity = '0';
+                        document.body.appendChild(t);
+                        t.select();
+                        try { document.execCommand('copy'); done(); } catch (e) { }
+                        document.body.removeChild(t);
+                    }
+
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(done, fallback);
+                    } else {
+                        fallback();
+                    }
+                });
+            });
+
+            /* The form */
+            var form = document.getElementById('contactForm');
+            if (!form) return;
+            var statusEl = document.getElementById('cfStatus');
+            var sendBtn = document.getElementById('cfSend');
+            var TO = form.dataset.to;
+
+            function say(msg, state) {
+                statusEl.textContent = msg;
+                statusEl.dataset.state = state || '';
+            }
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                var trap = form.querySelector('[name="_gotcha"]');
+                if (trap && trap.value) return; /* a bot filled the hidden field */
+
+                var name = document.getElementById('cfName').value.trim();
+                var email = document.getElementById('cfEmail').value.trim();
+                var subject = document.getElementById('cfSubject').value.trim() || 'Hello Tayaib';
+                var message = document.getElementById('cfMessage').value.trim();
+                var endpoint = (form.dataset.endpoint || '').trim();
+
+                /* With a form service URL: send in the background */
+                if (endpoint) {
+                    sendBtn.disabled = true;
+                    say('Sending...', '');
+                    fetch(endpoint, {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name: name, email: email, subject: subject, message: message })
+                    }).then(function (r) {
+                        if (!r.ok) throw new Error('bad response');
+                        form.reset();
+                        say('Thank you! Your message has been sent.', 'ok');
+                    }).catch(function () {
+                        say('Something went wrong. Please email me directly.', 'err');
+                    }).then(function () {
+                        sendBtn.disabled = false;
+                    });
+                    return;
+                }
+
+                /* Without one: open Gmail with the message ready to send */
+                var body = message + '\n\n' + name + (email ? ' (' + email + ')' : '');
+                var url = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(TO) +
+                    '&su=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+                window.open(url, '_blank', 'noopener');
+                say('Gmail is opening with your message ready to send.', 'ok');
+            });
         })();
     </script>
 </body>
