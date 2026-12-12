@@ -30,8 +30,9 @@
            Everything is sized in em, so the whole timeline scales with one font-size (set on .edu-timeline).
            The list is a grid whose rows are all the same height (grid-auto-rows: 1fr), so every card ends up the same size.
            Phones: one column with the line on the left.
-           768px and up: the line sits in the middle and the cards zigzag, overlapping vertically so the
-           timeline stays short. Each <li> has style="--r:N" (its row). Row N starts half-way down item N-1. */
+           768px and up: the line sits in the middle and the cards zigzag. Each <li> has style="--r:N" (its row).
+           Every card sits in its own row, so the next card starts exactly where the previous one ends.
+           To leave a gap between the steps, raise row-gap in the 768px block below. */
         .edu-timeline {
             position: relative;
             display: grid;
@@ -212,7 +213,7 @@
             .edu-timeline {
                 grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
                 column-gap: 0;
-                row-gap: 1.2em;
+                row-gap: 0;
             }
 
             .edu-timeline::before {
@@ -222,7 +223,7 @@
 
             .edu-item {
                 grid-column: 1;
-                grid-row: var(--r) / span 2;
+                grid-row: var(--r);
                 padding: 0 3.2em 0 0;
             }
 
@@ -627,7 +628,7 @@
             }
         }
 
-        /* Message shown when a project has no live preview */
+        /* Pop-up message: used for "no preview available" and "under development" */
         .proj-toast {
             position: fixed;
             left: 50%;
@@ -1568,8 +1569,9 @@
             box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.28);
         }
 
+        /* The message box gets shorter on short screens, so the form and the footer fit on one screen */
         textarea.cf-input {
-            min-height: 9rem;
+            min-height: clamp(6.5rem, 17svh, 9rem);
             resize: vertical;
         }
 
@@ -1589,6 +1591,16 @@
 
         .cf-status[data-state="err"] {
             color: #b91c1c;
+        }
+
+        /* Copyright bar at the very bottom of the Contact section (full width, #49220c) */
+        .site-footer {
+            padding: 1rem;
+            border-top: 1px solid rgba(251, 146, 60, 0.25);
+            background: #2A1606;
+            color: rgba(243, 234, 216, 0.8);
+            font-size: 0.8125rem;
+            text-align: center;
         }
 
         @media (min-width: 1920px) {
@@ -1626,6 +1638,10 @@
             }
 
             .cf-status {
+                font-size: 1rem;
+            }
+
+            .site-footer {
                 font-size: 1rem;
             }
         }
@@ -1701,7 +1717,7 @@
         </div>
     </div>
 
-    <!-- Message shown when a project has no live preview -->
+    <!-- Pop-up message: "no preview available" on projects, "under development" on the theme and language buttons -->
     <div id="projToast" class="proj-toast" role="status" aria-live="polite" data-show="false"></div>
 
     <!-- Navbar 1: full navbar. Always visible under 768px (hamburger); from 768px it hides after scrolling. -->
@@ -1722,7 +1738,7 @@
             </nav>
 
             <div class="flex items-center gap-2">
-                <!-- Language menu -->
+                <!-- Language menu: English works, the other languages show the "under development" message -->
                 <div class="relative">
                     <button type="button" id="langBtn" aria-label="Choose language" aria-haspopup="menu"
                         aria-expanded="false" aria-controls="langList"
@@ -1783,7 +1799,7 @@
                     </div>
                 </div>
 
-                <button type="button" aria-label="Toggle light and dark theme"
+                <button type="button" id="themeBtn" aria-label="Toggle light and dark theme"
                     class="flex h-9 w-9 items-center justify-center rounded-md border border-ink-700 text-sm transition-colors hover:bg-ink-800">☀</button>
 
                 <!-- Hamburger: under 768px -->
@@ -1958,8 +1974,8 @@
                     <!-- Statement and story -->
                     <div>
                         <h2
-                            class="reveal [--d:150ms] font-display text-[2rem] leading-[1.12] xs:text-4xl lg:text-5xl 3xl:text-6xl 4xl:text-8xl text-ink-800">
-                            I'm Tayaib. <span class="text-ink-800/60">I start with what users need and check it
+                            class="reveal [--d:150ms] font-display text-[2rem] leading-[1.12] xs:text-4xl lg:text-5xl 3xl:text-6xl 4xl:text-8xl text-[#49220c]">
+                            I'm Tayaib. <span class="text-[#49220c]/50">I start with what users need and check it
                                 against what the data says.</span></h2>
 
                         <p
@@ -1976,7 +1992,8 @@
             </div>
         </section>
 
-        <!-- Education (dark): zigzag timeline with solid cream cards, newest first. All cards are the same size.
+        <!-- Education (dark): zigzag timeline with solid cream cards, newest first. All cards are the same size,
+             and each card starts exactly where the previous one ends.
              To add one later, copy an <li>, set style="--r:N" to the next number, and alternate
              between "edu-item" (left) and "edu-item edu-item--right" (right). -->
         <section id="education" class="relative isolate bg-ink-900 text-slate-200">
@@ -2019,7 +2036,7 @@
                                     <span class="edu-grade-of">/ 4.00</span>
                                 </p>
                             </div>
-                            <h3 class="edu-title font-display">B.Sc. in Computer Science and Engineering</h3>
+                            <h3 class="edu-title font-display">Bachelor of Science (B.Sc.)</h3>
                             <p class="edu-school">
                                 <b>University of Asia Pacific</b>
                                 <span class="edu-place">
@@ -2031,6 +2048,8 @@
                                     Dhaka, Bangladesh
                                 </span>
                             </p>
+
+                            <p class="edu-group font-bold text-[#49220c]">Major : Computer Science &amp; Engineering</p>
                         </article>
                     </li>
 
@@ -2072,7 +2091,7 @@
                                     Dhaka, Bangladesh
                                 </span>
                             </p>
-                            <p class="edu-group">Science group</p>
+                            <p class="edu-group font-bold text-[#49220c]">Group : Science</p>
                         </article>
                     </li>
 
@@ -2114,7 +2133,7 @@
                                     Dhaka, Bangladesh
                                 </span>
                             </p>
-                            <p class="edu-group">Science group</p>
+                            <p class="edu-group font-bold text-[#49220c]">Group : Science</p>
                         </article>
                     </li>
                 </ol>
@@ -2579,11 +2598,13 @@
         </section>
 
         <!-- Contact (dark, solid background with no grid): details on the left, cream message form on the right.
+             The section is one screen tall (or taller if the content needs it), and the copyright bar sits at its
+             bottom, so the contact content and the bar show together on screen.
              The form needs no server: it opens Gmail with your message ready to send.
              To get messages straight to your inbox instead, paste a Formspree (or similar) URL into data-endpoint. -->
-        <section id="contact" class="relative isolate bg-ink-900 text-slate-200">
+        <section id="contact" class="relative isolate flex min-h-svh flex-col bg-ink-900 text-slate-200">
 
-            <div class="wrap flex min-h-svh flex-col justify-center pt-24 pb-8 md:pt-28">
+            <div class="wrap flex flex-1 flex-col justify-center pt-24 pb-8">
 
                 <div class="text-center">
                     <p
@@ -2599,7 +2620,7 @@
                         LinkedIn, or GitHub.</p>
                 </div>
 
-                <div class="mt-10 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 3xl:mt-14 3xl:gap-20">
+                <div class="mt-8 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 3xl:mt-14 3xl:gap-20">
 
                     <!-- Details -->
                     <ul class="reveal [--d:250ms]">
@@ -2678,22 +2699,44 @@
                         </div>
                     </form>
                 </div>
-                
-
-                <p class="mt-12 text-center text-xs text-slate-500 3xl:mt-16 3xl:text-base 4xl:text-xl">&copy; 2026
-                    Tayaib Rafsun. All rights reserved.</p>
             </div>
+
+            <!-- Copyright bar: full width, background #49220c -->
+            <footer class="site-footer">
+                <p>&copy; 2026 Tayaib Rafsun. All rights reserved.</p>
+            </footer>
         </section>
 
     </main>
 
     <script>
+        /* Shared pop-up message. Used by the project buttons, the theme button and the language menu.
+           Call it with: window.showToast('your text') */
         (function () {
+            var toast = document.getElementById('projToast');
+            var timer = 0;
+
+            window.showToast = function (msg) {
+                if (!toast) return;
+                toast.textContent = msg;
+                toast.dataset.show = 'true';
+                clearTimeout(timer);
+                timer = setTimeout(function () { toast.dataset.show = 'false'; }, 2600);
+            };
+        })();
+    </script>
+
+    <script>
+        (function () {
+            /* The message shown for features that are not ready yet. Change the text here. */
+            var UNDER_DEV = 'This Section is Still Under Development process';
+
             var body = document.body;
             var topbar = document.getElementById('topbar');
             var pill = document.getElementById('pill');
             var langBtn = document.getElementById('langBtn');
             var langList = document.getElementById('langList');
+            var themeBtn = document.getElementById('themeBtn');
             var menuBtn = document.getElementById('menuBtn');
             var menu = document.getElementById('menu');
             var langItems = Array.prototype.slice.call(langList.querySelectorAll('[data-lang]'));
@@ -2729,17 +2772,22 @@
                 e.stopPropagation();
                 setMenuOpen(menu.dataset.open !== 'true');
             });
+
+            /* Theme button: not ready yet */
+            themeBtn.addEventListener('click', function () {
+                window.showToast(UNDER_DEV);
+            });
+
+            /* Language items: only English is ready, so it stays selected.
+               Any other language closes the menu and shows the message. */
             langItems.forEach(function (b) {
                 b.addEventListener('click', function () {
-                    langItems.forEach(function (x) {
-                        var on = x === b;
-                        x.dataset.checked = String(on);
-                        x.setAttribute('aria-checked', String(on));
-                    });
                     setLangOpen(false);
                     langBtn.focus();
+                    if (b.dataset.lang !== 'en') window.showToast(UNDER_DEV);
                 });
             });
+
             menuLinks.forEach(function (a) {
                 a.addEventListener('click', function () { setMenuOpen(false); });
             });
@@ -2899,15 +2947,9 @@
            2) On desktop the heading stays pinned and the projects swap beneath it as you scroll. */
         (function () {
             var NO_PREVIEW = 'No preview available at this moment';
-            var toast = document.getElementById('projToast');
-            var toastTimer = 0;
 
             function showToast(msg) {
-                if (!toast) return;
-                toast.textContent = msg;
-                toast.dataset.show = 'true';
-                clearTimeout(toastTimer);
-                toastTimer = setTimeout(function () { toast.dataset.show = 'false'; }, 2600);
+                if (window.showToast) window.showToast(msg);
             }
 
             /* Adds https:// if you forget it, so the link never becomes a broken relative path */
