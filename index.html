@@ -28,16 +28,73 @@
 
     <link rel="stylesheet" href="output.css">
 
-    <!-- Education + Skills + Projects + Achievements + Contact styles (kept here so they work without rebuilding Tailwind) -->
+    <!-- Scrollbar + Education + Skills + Projects + Achievements + Contact styles (kept here so they work without rebuilding Tailwind) -->
     <style>
+        /* ===== Scrollbar =====
+           Dark ink track with a slim orange thumb, to match the site.
+           Chrome, Edge and Safari use the ::-webkit-scrollbar rules (full design).
+           Firefox only supports colours, so it gets scrollbar-color in the @supports block below.
+           To change the colours, edit #120800 (track) and #fb923c (thumb). */
+        ::-webkit-scrollbar {
+            width: 14px;
+            height: 14px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #120800;
+            border-left: 1px solid rgba(243, 234, 216, 0.08);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background-color: #fb923c;
+            background-clip: padding-box;
+            border: 3px solid #120800;
+            border-radius: 9999px;
+            min-height: 3rem;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: #fdba74;
+        }
+
+        ::-webkit-scrollbar-thumb:active {
+            background-color: #ea6a12;
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: #120800;
+        }
+
+        /* The message box in the cream contact form keeps a light track */
+        .cf-input::-webkit-scrollbar-track {
+            background: transparent;
+            border: 0;
+        }
+
+        .cf-input::-webkit-scrollbar-thumb {
+            border-color: transparent;
+        }
+
+        @supports not selector(::-webkit-scrollbar) {
+            html {
+                scrollbar-color: #fb923c #120800;
+            }
+        }
+
         /* ===== Education timeline =====
            Everything is sized in em, so the whole timeline scales with one font-size (set on .edu-timeline).
            The list is a grid whose rows are all the same height (grid-auto-rows: 1fr), so every card ends up the same size.
            Phones: one column with the line on the left.
            768px and up: the line sits in the middle and the cards zigzag. Each <li> has style="--r:N" (its row).
            Every card sits in its own row, so the next card starts exactly where the previous one ends.
-           To leave a gap between the steps, raise row-gap in the 768px block below. */
+           To leave a gap between the steps, raise row-gap in the 768px block below.
+           Entrance: cards on the right slide in from the right, cards on the left slide in from the left. */
+        #education {
+            overflow-x: clip;
+        }
+
         .edu-timeline {
+            --dist: clamp(3rem, 12vw, 12rem);
             position: relative;
             display: grid;
             grid-template-columns: minmax(0, 1fr);
@@ -118,6 +175,57 @@
         .edu-card:hover {
             transform: translateY(-3px);
             box-shadow: 0 22px 36px -18px rgba(251, 146, 60, 0.5), 0 14px 30px -18px rgba(0, 0, 0, 0.9);
+        }
+
+        /* Entrance animation. The script adds "edu-ready" to <html> (so nothing is hidden without JavaScript)
+           and "is-in" to each card's <li> when it scrolls into view.
+           The slide uses the separate "translate" property, so it never clashes with the hover lift. */
+        .edu-fx {
+            --from: calc(var(--dist) * -1);
+            /* left-hand cards start off to the left */
+        }
+
+        .edu-fx.edu-item--right {
+            --from: var(--dist);
+            /* right-hand cards start off to the right */
+        }
+
+        .edu-ready .edu-fx .edu-card {
+            opacity: 0;
+            translate: var(--from) 0;
+            transition:
+                transform .3s ease,
+                box-shadow .3s ease,
+                translate .9s cubic-bezier(.22, 1, .36, 1) var(--d, 0ms),
+                opacity .7s ease var(--d, 0ms);
+        }
+
+        .edu-ready .edu-fx.is-in .edu-card {
+            opacity: 1;
+            translate: 0 0;
+        }
+
+        /* The marker and the short connector fade in just after the card lands */
+        .edu-ready .edu-fx .edu-node {
+            opacity: 0;
+            transform: scale(0.4);
+            transition:
+                opacity .5s ease calc(var(--d, 0ms) + 350ms),
+                transform .5s cubic-bezier(.22, 1, .36, 1) calc(var(--d, 0ms) + 350ms);
+        }
+
+        .edu-ready .edu-fx.is-in .edu-node {
+            opacity: 1;
+            transform: none;
+        }
+
+        .edu-ready .edu-fx::before {
+            opacity: 0;
+            transition: opacity .5s ease calc(var(--d, 0ms) + 250ms);
+        }
+
+        .edu-ready .edu-fx.is-in::before {
+            opacity: 1;
         }
 
         .edu-top {
@@ -1597,7 +1705,7 @@
             color: #b91c1c;
         }
 
-        /* Copyright bar at the very bottom of the Contact section (full width, #49220c) */
+        /* Copyright bar at the very bottom of the Contact section (full width) */
         .site-footer {
             padding: 1rem;
             border-top: 1px solid rgba(251, 146, 60, 0.25);
@@ -1998,8 +2106,9 @@
 
         <!-- Education (dark): zigzag timeline with solid cream cards, newest first. All cards are the same size,
              and each card starts exactly where the previous one ends.
+             Entrance: cards in the right column slide in from the right, cards in the left column from the left.
              To add one later, copy an <li>, set style="--r:N" to the next number, and alternate
-             between "edu-item" (left) and "edu-item edu-item--right" (right). -->
+             between "edu-item" (left) and "edu-item edu-item--right" (right). Keep the "edu-fx" class on every <li>. -->
         <section id="education" class="relative isolate bg-ink-900 text-slate-200">
 
             <!-- Grid boxes (cream lines on dark) -->
@@ -2014,8 +2123,8 @@
 
                 <ol class="edu-timeline">
 
-                    <!-- University -->
-                    <li class="edu-item edu-item--right reveal [--d:100ms]" style="--r:1">
+                    <!-- University (right column: slides in from the right) -->
+                    <li class="edu-item edu-item--right edu-fx" style="--r:1; --d:0ms">
                         <span class="edu-node" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round">
@@ -2057,8 +2166,8 @@
                         </article>
                     </li>
 
-                    <!-- HSC -->
-                    <li class="edu-item reveal [--d:150ms]" style="--r:2">
+                    <!-- HSC (left column: slides in from the left) -->
+                    <li class="edu-item edu-fx" style="--r:2; --d:150ms">
                         <span class="edu-node" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round">
@@ -2099,8 +2208,8 @@
                         </article>
                     </li>
 
-                    <!-- SSC -->
-                    <li class="edu-item edu-item--right reveal [--d:200ms]" style="--r:3">
+                    <!-- SSC (right column: slides in from the right) -->
+                    <li class="edu-item edu-item--right edu-fx" style="--r:3; --d:300ms">
                         <span class="edu-node" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round">
@@ -2705,7 +2814,7 @@
                 </div>
             </div>
 
-            <!-- Copyright bar: full width, background #49220c -->
+            <!-- Copyright bar: full width -->
             <footer class="site-footer">
                 <p>&copy; 2026 Tayaib Rafsun. All rights reserved.</p>
             </footer>
@@ -2866,6 +2975,29 @@
                     io.unobserve(e.target);
                 });
             }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+
+            items.forEach(function (el) { io.observe(el); });
+        })();
+    </script>
+
+    <script>
+        /* Education: each card slides in from its own side (right column from the right,
+           left column from the left) once it scrolls into view. The slide itself is CSS (.edu-fx);
+           this script only adds "edu-ready" to <html> and "is-in" to each card. */
+        (function () {
+            var items = document.querySelectorAll('.edu-fx');
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!items.length || reduce || !('IntersectionObserver' in window)) return;
+
+            document.documentElement.classList.add('edu-ready');
+
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (e) {
+                    if (!e.isIntersecting) return;
+                    e.target.classList.add('is-in');
+                    io.unobserve(e.target);
+                });
+            }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
 
             items.forEach(function (el) { io.observe(el); });
         })();
