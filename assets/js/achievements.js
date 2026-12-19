@@ -4,10 +4,10 @@
                sem = semester, title = award name, date = date of issue,
                gpa = semester GPA out of 4.00, img = photo in /assets */
             var AWARDS = [
-                { sem: 'Spring 2024', title: "Dean's Award", date: '16 April 2025', gpa: '3.79', img: 'assets/Spring2024.webp' },
-                { sem: 'Fall 2024', title: "Dean's Award", date: '14 October 2025', gpa: '3.79', img: 'assets/Fall2024.webp' },
-                { sem: 'Spring 2025', title: "Dean's Award", date: '3 May 2026', gpa: '3.85', img: 'assets/Spring2025.webp' }
-            ];
+    { sem: 'Spring 2024', title: "Dean's Award", date: '16 April 2025', gpa: '3.79', img: 'assets/img/Spring2024.webp' },
+    { sem: 'Fall 2024', title: "Dean's Award", date: '14 October 2025', gpa: '3.79', img: 'assets/img/Fall2024.webp' },
+    { sem: 'Spring 2025', title: "Dean's Award", date: '3 May 2026', gpa: '3.85', img: 'assets/img/Spring2025.webp' }
+];
             var DURATION = 950;                        /* flip time in ms */
             var EASE = 'cubic-bezier(.33, 0, .2, 1)';  /* how the page speeds up and settles */
 
